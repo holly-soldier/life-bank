@@ -1239,7 +1239,7 @@ function renderSetup() {
             <select onchange="setupDraft.editionId=this.value;renderSetup();">
               ${editions.map(e => `<option value="${e.id}" ${e.id===ed.id?'selected':''}>${esc(e.name)}</option>`).join('')}
             </select>
-            <button class="icon-btn" onclick="openEditionManager()">版を<br>管理</button>
+            <button class="icon-btn" style="white-space:nowrap;flex-shrink:0;" onclick="openEditionManager()">版を管理</button>
           </div>
           <p class="hint">ルーレット1〜${ed.rouletteMax} / 保険${ed.insurances.length}種 / 株${ed.stockMax}枚 / ${ed.hasHouses ? `家${ed.houses.length}種` : '家なし'} / お宝${ed.treasures.length}種</p>
         </div>
@@ -1270,7 +1270,7 @@ function renderSetup() {
       <button class="btn-primary" style="width:100%;padding:16px;font-size:1.1rem;border-radius:14px;" onclick="startGame()">
         ゲームを始める（全員 ${fmt(0, ed)} スタート）
       </button>
-      <p class="hint" style="text-align:left;margin-top:8px;">※開始後、下部「🏦 全員配布」から初期資金（${fmt(ed.startMoneyGuide, ed)}など）を配れます</p>
+      <p class="hint" style="margin-top:8px;">※開始後、下部「🏦 全員配布」から初期資金（${fmt(ed.startMoneyGuide, ed)}など）を配れます</p>
     </div>
   `;
 }
