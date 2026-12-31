@@ -2,813 +2,3220 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>人生ゲーム 銀行管理</title>
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-light: #334155;
+      --bg: #0b1120;
+      --surface: #162033;
+      --surface-2: #1f2d45;
+      --surface-3: #2a3c59;
       --text: #f8fafc;
-      --text-muted: #94a3b8;
+      --muted: #94a3b8;
+      --border: #2c3e5a;
       --primary: #38bdf8;
       --success: #22c55e;
       --danger: #ef4444;
       --warning: #f59e0b;
-      --border: #334155;
+      --purple: #a855f7;
+      --accent: #38bdf8;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
       color: var(--text);
-      padding-bottom: 80px;
-    }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(15, 23, 42, 0.95);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
+      min-height: 100dvh;
+      padding-bottom: calc(92px + var(--safe-bottom));
+      overscroll-behavior-y: none;
     }
 
     button {
       font-family: inherit;
       cursor: pointer;
       border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      transition: opacity 0.15s, transform 0.1s;
-    }
-
-    button:active { transform: scale(0.96); }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      background: var(--surface-light);
+      border-radius: 10px;
+      font-weight: 700;
       color: var(--text);
+      background: var(--surface-2);
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    button:active { transform: scale(0.96); }
+    button:disabled { opacity: 0.38; cursor: not-allowed; transform: none; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
     }
 
-    .btn-primary { background: var(--primary); color: #0f172a; }
+    .btn-primary { background: var(--primary); color: #082f49; }
     .btn-success { background: var(--success); color: #052e16; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-warning { background: var(--warning); color: #451a03; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
 
-    main {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 14px;
-    }
-
-    .card {
-      background: var(--surface);
-      border-radius: 14px;
-      padding: 14px;
-      border: 1px solid var(--border);
-      border-top: 5px solid var(--primary);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-    }
-
-    .player-name {
-      font-size: 1.1rem;
-      font-weight: 700;
-    }
-
-    .job-badge {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .money-display {
-      font-size: 1.8rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.5px;
-    }
-
-    .money-negative { color: var(--danger); }
-
-    .status-row {
+    /* ヘッダー */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      background: rgba(15, 23, 42, 0.5);
-      padding: 8px 10px;
-      border-radius: 10px;
-      flex-wrap: wrap;
     }
-
-    .insurances {
-      display: flex;
-      gap: 6px;
-    }
-
-    .ins-btn {
-      padding: 5px 8px;
-      font-size: 0.75rem;
-      border-radius: 6px;
-      background: var(--surface-light);
-      color: var(--text-muted);
-      border: 1px solid transparent;
-    }
-
-    .ins-btn.active {
-      background: rgba(56, 189, 248, 0.2);
-      color: var(--primary);
-      border-color: var(--primary);
-    }
-
-    .stocks-ctrl {
+    .brand {
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.85rem;
+      min-width: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ed-pill {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .hdr-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .icon-btn {
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
     }
 
-    .stocks-ctrl button {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      background: var(--surface-light);
-      color: var(--text);
-      font-size: 1rem;
+    /* ミニ・プレイヤーバー */
+    .mini-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 12px;
+      background: rgba(22, 32, 51, 0.65);
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+    .mini-bar::-webkit-scrollbar { display: none; }
+    .mini-chip {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      text-align: left;
+      min-width: 122px;
+    }
+    .mini-chip.active {
+      border-color: var(--accent);
+      background: var(--surface-2);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .mini-avatar { font-size: 1.25rem; line-height: 1; }
+    .mini-name { font-size: 0.76rem; color: var(--muted); white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+    .mini-money { font-size: 0.88rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .dot-note { width: 7px; height: 7px; border-radius: 50%; background: var(--danger); display: inline-block; }
+    .badge-status { font-size: 0.65rem; padding: 1px 5px; border-radius: 4px; background: var(--warning); color: #451a03; }
+    .badge-status.frontier { background: var(--muted); color: #0b1120; }
+
+    /* メインコンテナ */
+    main { max-width: 720px; margin: 0 auto; padding: 12px; }
+
+    /* 手番カード */
+    .turn-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--accent);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .hero-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hero-avatar {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      display: grid; place-items: center;
+      font-size: 1.6rem;
+      background: var(--surface-2);
+      border: 2px solid var(--accent);
+      flex-shrink: 0;
+    }
+    .hero-name { font-size: 1.15rem; font-weight: 800; }
+    .hero-job-btn {
+      margin-top: 3px;
+      padding: 3px 8px;
+      font-size: 0.78rem;
+      border-radius: 7px;
+      background: var(--surface-2);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
       display: inline-flex;
       align-items: center;
-      justify-content: center;
+      gap: 5px;
+    }
+    .hero-job-btn.ranked { border-color: var(--warning); color: #fde68a; }
+    .state-pill {
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
     }
 
-    .card-actions {
+    .wallet-amount {
+      margin: 12px 0 8px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .money-big {
+      font-size: 2.2rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+    }
+    .money-big.neg { color: var(--danger); }
+
+    /* お札スタック（ズレ重ね表示） */
+    .bill-board {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(11, 17, 32, 0.58);
+      border: 1px solid var(--border);
+      min-height: 58px;
+      align-items: center;
+    }
+    .bill-empty { color: var(--muted); font-size: 0.82rem; width: 100%; text-align: center; }
+
+    .bill-stack {
+      position: relative;
+      height: 44px;
+      display: inline-flex;
+      align-items: flex-end;
+    }
+    .bill-piece {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 78px;
+      height: 36px;
+      border-radius: 5px;
+      border: 1.5px solid rgba(15, 23, 42, 0.55);
+      box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.72rem;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+      overflow: hidden;
+    }
+    .bill-piece::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 1px dashed rgba(15, 23, 42, 0.28);
+      border-radius: 3px;
+      pointer-events: none;
+    }
+    .bill-count {
+      position: absolute;
+      right: -6px;
+      top: -6px;
+      z-index: 10;
+      background: #0f172a;
+      color: #fff;
+      border: 1.5px solid #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      line-height: 1.2;
+    }
+    .bill-note {
+      background: linear-gradient(135deg, #dc2626, #991b1b) !important;
+      color: #fff !important;
+      border-color: #fecaca !important;
+    }
+    .bill-note::before { border-color: rgba(255,255,255,0.4); }
+
+    /* メインアクション（矢印入り） */
+    .action-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+      margin-bottom: 12px;
     }
-
-    .card-actions button {
-      padding: 10px;
-      font-size: 0.9rem;
-    }
-
-    /* モーダル */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.7);
-      display: none;
+    .act-btn {
+      padding: 12px 10px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 16px;
+      gap: 4px;
+      font-size: 0.92rem;
+    }
+    .act-flow {
+      font-size: 0.72rem;
+      opacity: 0.9;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 700;
+    }
+    .act-salary {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      justify-content: space-between;
+      padding: 13px 16px;
+    }
+    .act-in { background: linear-gradient(135deg, #16a34a, #22c55e); color: #052e16; }
+    .act-out { background: linear-gradient(135deg, #dc2626, #ef4444); color: #fff; }
+    .act-send { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #082f49; }
+    .act-settle { background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; }
+    .act-pay { background: linear-gradient(135deg, #d97706, #f59e0b); color: #451a03; }
+
+    /* 特殊ステータス（ゴール・開拓地）バナー */
+    .special-banner {
+      background: linear-gradient(135deg, rgba(245,158,11,0.18), rgba(56,189,248,0.12));
+      border: 1px solid var(--warning);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .special-banner.frontier {
+      background: rgba(148,163,184,0.12);
+      border-color: var(--muted);
     }
 
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 440px;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 18px;
-    }
-
-    .modal h2 {
-      margin: 0 0 14px;
-      font-size: 1.1rem;
+    /* 持ち物ボード（スッキリ2列タイル） */
+    .section-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 6px 2px 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-
-    .form-group { margin-bottom: 12px; }
-
-    .form-group label {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 1rem;
-    }
-
-    .tabs {
+    .assets-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .asset-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .asset-tile.wide { grid-column: 1 / -1; }
+    .tile-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .tile-val { font-size: 1rem; font-weight: 800; color: var(--text); }
+    .tile-sub { font-size: 0.74rem; color: var(--muted); }
+    .tile-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+    .ins-chip {
+      flex: 1;
+      min-width: 82px;
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .ins-chip.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--primary);
+      color: #e0f2fe;
+    }
+    .ins-chip.used {
+      background: rgba(148, 163, 184, 0.08);
+      border-style: dashed;
+      color: #64748b;
+    }
+    .ins-chip small { font-size: 0.66rem; opacity: 0.85; }
+
+    .mini-ctrl {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 6px;
+    }
+    .mini-ctrl button {
+      padding: 7px 12px;
+      font-size: 0.9rem;
+      background: var(--surface-3);
+    }
+
+    /* 一覧モード */
+    .bank-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 10px;
+    }
+    .bank-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--primary);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .bank-tags { display: flex; flex-wrap: wrap; gap: 5px; font-size: 0.72rem; }
+    .tag {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: #cbd5e1;
+    }
+    .tag.danger { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .tag.good { background: rgba(34,197,94,0.18); color: #86efac; }
+
+    /* 下部固定バー */
+    .bottom-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 15;
+      background: rgba(11, 17, 32, 0.95);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px calc(10px + var(--safe-bottom));
+      display: flex;
+      justify-content: center;
+    }
+    .bottom-inner {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      gap: 8px;
+    }
+    .next-turn-btn {
+      flex: 1;
+      padding: 14px;
+      font-size: 1rem;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #082f49;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* バトンタッチ画面 */
+    .handoff-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--bg);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .handoff-overlay.open { display: flex; }
+    .handoff-ring {
+      width: 112px; height: 112px;
+      border-radius: 28px;
+      display: grid; place-items: center;
+      font-size: 3.6rem;
+      background: var(--surface);
+      border: 4px solid var(--accent);
+      margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .handoff-name { font-size: 1.8rem; font-weight: 900; margin-bottom: 6px; }
+    .handoff-sub { color: var(--muted); margin-bottom: 28px; }
+    .handoff-go {
+      width: 100%;
+      max-width: 300px;
+      padding: 16px;
+      font-size: 1.15rem;
+      border-radius: 16px;
+      background: var(--accent);
+      color: #082f49;
+    }
+
+    /* お金移動アニメーションオーバーレイ */
+    .flow-anim-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(11, 17, 32, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      pointer-events: none;
+    }
+    .flow-anim-backdrop.open { display: flex; }
+    .flow-anim-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      border-radius: 20px;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .flow-stage {
+      display: grid;
+      grid-template-columns: 92px 1fr 92px;
+      align-items: center;
+      gap: 6px;
+      margin: 10px 0 14px;
+      position: relative;
+    }
+    .flow-node {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      z-index: 2;
+    }
+    .flow-node .emo { font-size: 1.8rem; }
+    .flow-track {
+      position: relative;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .flow-arrow-line {
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      border-radius: 99px;
+      position: relative;
+    }
+    .flow-arrow-line::after {
+      content: "▶";
+      position: absolute;
+      right: -6px;
+      top: -10px;
+      color: var(--success);
+      font-size: 1.1rem;
+    }
+    .flying-bundle {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      animation: flyAcross 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes flyAcross {
+      0% { left: -6px; opacity: 0.3; transform: translateY(-50%) scale(0.8); }
+      25% { opacity: 1; transform: translateY(-65%) scale(1.06); }
+      80% { opacity: 1; transform: translateY(-50%) scale(1); }
+      100% { left: calc(100% - 62px); opacity: 0; transform: translateY(-50%) scale(0.85); }
+    }
+    .flow-anim-amt { font-size: 1.7rem; font-weight: 900; color: var(--warning); font-variant-numeric: tabular-nums; }
+    .flow-anim-memo { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+
+    /* モーダル共通 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 10px;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 600px) { .modal-backdrop { align-items: center; } }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .modal-head h2 { margin: 0; font-size: 1.08rem; }
+    .close-x { padding: 6px 10px; font-size: 0.85rem; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; }
+    .modal-foot { display: flex; gap: 8px; margin-top: 14px; }
+    .modal-foot button { flex: 1; padding: 12px; font-size: 0.95rem; }
+
+    /* 矢印取引ボード */
+    .tx-arrow-board {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
       margin-bottom: 12px;
     }
+    .tx-party-btn {
+      padding: 10px 6px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+    }
+    .tx-party-btn .lbl { font-size: 0.65rem; color: var(--muted); }
+    .tx-party-btn .emo { font-size: 1.5rem; }
+    .tx-party-btn .nm { font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .tx-swap-btn {
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      font-size: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .tx-swap-btn small { font-size: 0.6rem; color: var(--muted); }
 
-    .tab-btn {
-      padding: 9px 4px;
-      font-size: 0.82rem;
-      background: var(--bg);
-      color: var(--text-muted);
+    .party-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding: 8px;
+      background: rgba(11,17,32,0.7);
+      border-radius: 10px;
       border: 1px solid var(--border);
     }
+    .party-picker button { padding: 7px 10px; font-size: 0.8rem; }
 
-    .tab-btn.active-in { background: var(--success); color: #052e16; border-color: var(--success); }
-    .tab-btn.active-out { background: var(--danger); color: #fff; border-color: var(--danger); }
-    .tab-btn.active-send { background: var(--primary); color: #0f172a; border-color: var(--primary); }
-
-    .quick-amounts {
+    /* お札ボタン入力 */
+    .bill-keypad {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .bill-key {
+      padding: 10px 4px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(15,23,42,0.5);
+      font-size: 0.88rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    .guide-pills {
+      display: flex;
+      flex-wrap: wrap;
       gap: 6px;
       margin-top: 8px;
     }
-
-    .quick-amounts button {
-      padding: 8px 4px;
-      font-size: 0.8rem;
-      background: var(--surface-light);
-      color: var(--text);
+    .guide-pills button {
+      padding: 6px 9px;
+      font-size: 0.74rem;
+      background: var(--surface-3);
+      color: #e2e8f0;
     }
 
-    .modal-footer {
+    /* 選択リスト */
+    .pick-list { display: flex; flex-direction: column; gap: 7px; }
+    .pick-item {
       display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
-      margin-top: 16px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+    .pick-item.owned { opacity: 0.6; border-style: dashed; }
+    .pick-item .sub { font-size: 0.74rem; color: var(--muted); }
+
+    /* ルーレット出目ボタン */
+    .roulette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .roulette-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .roulette-btn {
+      padding: 14px 6px;
+      font-size: 1.15rem;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .roulette-btn small { font-size: 0.68rem; color: var(--primary); }
+
+    /* スタート画面 */
+    .setup-wrap { max-width: 560px; margin: 16px auto; padding: 0 12px; }
+    .setup-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .setup-player-row {
+      display: grid;
+      grid-template-columns: 56px 1fr 48px 36px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .color-dot {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      border: 2px solid rgba(255,255,255,0.25);
     }
 
-    .modal-footer button {
-      flex: 1;
-      padding: 11px;
-      font-size: 0.95rem;
-    }
-
-    .log-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      font-size: 0.85rem;
-    }
-
-    .log-list li {
+    /* 履歴・ランキング */
+    .log-item {
       padding: 8px 0;
       border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
       display: flex;
+      gap: 8px;
+      align-items: baseline;
+    }
+    .log-time { color: var(--muted); font-size: 0.72rem; flex-shrink: 0; }
+    .rank-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .rank-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
+    .rank-break {
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
       gap: 8px;
     }
 
-    .log-time { color: var(--text-muted); font-size: 0.75rem; white-space: nowrap; }
+    /* 版エディタ用タブ */
+    .seg-tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      margin-bottom: 10px;
+      padding-bottom: 2px;
+    }
+    .seg-tabs button {
+      flex: 0 0 auto;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .seg-tabs button.active {
+      background: var(--primary);
+      color: #082f49;
+      border-color: var(--primary);
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .edit-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hint { font-size: 0.75rem; color: var(--muted); margin: 4px 0 0; }
   </style>
 </head>
 <body>
 
-<header>
-  <h1>🏦 人生ゲーム銀行</h1>
-  <div class="header-actions">
-    <button class="btn-sm btn-primary" onclick="openPlayerModal()">＋ 追加</button>
-    <button class="btn-sm btn-warning" onclick="openDividendModal()">📈 株配当</button>
-    <button class="btn-sm" id="undoBtn" onclick="undo()" disabled>↩ 戻す</button>
-    <button class="btn-sm" onclick="openLogModal()">📜 履歴</button>
-    <button class="btn-sm" onclick="openSettingsModal()">⚙ 設定</button>
+<header id="appHeader" style="display:none;">
+  <div class="brand">
+    <h1>🏦 人生銀行</h1>
+    <span class="ed-pill" id="edBadge"></span>
+  </div>
+  <div class="hdr-btns">
+    <button class="icon-btn" id="viewToggleBtn" onclick="toggleViewMode()">一覧</button>
+    <button class="icon-btn" id="undoBtn" onclick="undo()" disabled>↩</button>
+    <button class="icon-btn" onclick="openLogModal()">履歴</button>
+    <button class="icon-btn" onclick="openSettingsModal()">⚙</button>
   </div>
 </header>
 
-<main>
-  <div id="playerGrid" class="grid"></div>
-</main>
+<div id="miniBar" class="mini-bar" style="display:none;"></div>
 
-<!-- 銀行取引モーダル -->
-<div id="bankModal" class="modal-backdrop">
-  <div class="modal">
-    <h2 id="bankModalTitle">銀行取引</h2>
-    <div class="tabs">
-      <button class="tab-btn" id="tabIn" onclick="setTxMode('in')">＋ 受取</button>
-      <button class="tab-btn" id="tabOut" onclick="setTxMode('out')">－ 支払</button>
-      <button class="tab-btn" id="tabSend" onclick="setTxMode('send')">⇄ 送金</button>
+<main id="appMain"></main>
+
+<div id="bottomBar" class="bottom-bar" style="display:none;">
+  <div class="bottom-inner">
+    <button class="icon-btn" onclick="openBankModal('bank','all')" style="padding:12px;">🏦 全員配布</button>
+    <button class="next-turn-btn" id="nextTurnBtn" onclick="nextTurn()">次の人へ ▶</button>
+  </div>
+</div>
+
+<!-- バトンタッチ画面 -->
+<div id="handoffOverlay" class="handoff-overlay">
+  <div class="handoff-ring" id="handoffAvatar">🚗</div>
+  <div class="handoff-name" id="handoffName">プレイヤー1 の番</div>
+  <div class="handoff-sub" id="handoffSub">スマホを受け取ったら押してください</div>
+  <button class="handoff-go" id="handoffGoBtn" onclick="closeHandoff()">はじめる</button>
+</div>
+
+<!-- お金移動アニメーション -->
+<div id="flowAnim" class="flow-anim-backdrop">
+  <div class="flow-anim-box">
+    <div class="flow-stage">
+      <div class="flow-node" id="animFrom"></div>
+      <div class="flow-track">
+        <div class="flow-arrow-line"></div>
+        <div class="flying-bundle" id="animBundle"></div>
+      </div>
+      <div class="flow-node" id="animTo"></div>
+    </div>
+    <div class="flow-anim-amt" id="animAmt"></div>
+    <div class="flow-anim-memo" id="animMemo"></div>
+  </div>
+</div>
+
+<!-- 汎用モーダル -->
+<div id="modalBackdrop" class="modal-backdrop">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+const STORAGE_STATE = 'life_bank_pwa_state_v2';
+const STORAGE_EDITIONS = 'life_bank_pwa_editions_v2';
+
+const AVATARS = ['🚗','🚙','🚕','🏎️','🚀','🐶','🐱','🐰','🦖','🐼','🦁','🦊'];
+const COLORS = ['#38bdf8','#f43f5e','#22c55e','#f59e0b','#a855f7','#ec4899'];
+
+const DEFAULT_BILLS = [
+  { value: 100000, bg: '#e2e8f0', fg: '#0f172a', label: '100,000' },
+  { value: 50000,  bg: '#84cc16', fg: '#14532d', label: '50,000' },
+  { value: 20000,  bg: '#fde047', fg: '#713f12', label: '20,000' },
+  { value: 10000,  bg: '#6ee7b7', fg: '#064e3b', label: '10,000' },
+  { value: 5000,   bg: '#fb923c', fg: '#431407', label: '5,000' },
+  { value: 1000,   bg: '#fbcfe8', fg: '#831843', label: '1,000' }
+];
+
+const BUILTIN_EDITIONS = [
+  {
+    id: 'ed_2023',
+    name: '2023年版',
+    builtin: true,
+    currency: '$',
+    rouletteMax: 10,
+    startMoneyGuide: 5000,
+    goalPrizes: [100000, 50000, 30000, 10000],
+    goalBonusTrigger: '8',
+    goalBonusAmount: 20000,
+    frontierRate: 1000,
+    passengerBonus: 30000,
+    noteBorrow: 20000,
+    noteRepayNormal: 20000,
+    noteRepaySettle: 25000,
+    stockPrice: 3000,
+    stockMax: 30,
+    stockEndValue: 10000,
+    stockChallengeRate: 30000,
+    hasHouses: true,
+    houseMultiplier: 2,
+    bills: JSON.parse(JSON.stringify(DEFAULT_BILLS)),
+    insurances: [
+      { id: 'car',  name: '自動車保険', icon: '🚗', price: 1000, maturity: 0 },
+      { id: 'life', name: '生命保険',   icon: '❤️', price: 5000, maturity: 100000 },
+      { id: 'fire', name: '火災保険',   icon: '🔥', price: 5000, maturity: 0 }
+    ],
+    houses: [
+      { id: 'h25', name: '$25,000の家', price: 25000, limit: 1 },
+      { id: 'h30', name: '$30,000の家', price: 30000, limit: 3 },
+      { id: 'h50', name: '$50,000の家', price: 50000, limit: 1 },
+      { id: 'h80', name: '$80,000の家', price: 80000, limit: 1 }
+    ],
+    treasures: [
+      { id: 't1',  name: '高級はちみつ',       value: 5000 },
+      { id: 't2',  name: '木彫りの熊',         value: 6000 },
+      { id: 't3',  name: 'フォロワー8万人',    value: 8000 },
+      { id: 't4',  name: 'アサガオの鉢',       value: 10000 },
+      { id: 't5',  name: 'たこ焼き器',         value: 15000 },
+      { id: 't6',  name: 'レアカード',         value: 25000 },
+      { id: 't7',  name: '宝の地図',           value: 30000 },
+      { id: 't8',  name: 'コンサートチケット', value: 37000 },
+      { id: 't9',  name: '南国のチョコ',       value: 40000 },
+      { id: 't10', name: '無限の可能性',       value: 40000 },
+      { id: 't11', name: '埋蔵金',             value: 45000 },
+      { id: 't12', name: '超高性能VRゴーグル', value: 72000 },
+      { id: 't13', name: 'デジタルアート',     value: 100000 },
+      { id: 't14', name: '空飛ぶ車',           value: 110000 },
+      { id: 't15', name: '高級腕時計',         value: 120000 },
+      { id: 't16', name: 'キャンピングカー',   value: 150000 }
+    ],
+    jobs: [
+      { id: 'j_emp',  name: '会社員',           cat: '職業', count: 6, salaryType: 'fixed',    salary: 12000, rankNo: '1〜8',
+        upgrades: [
+          { name: '部長', salaryType: 'fixed', salary: 30000, count: 3 },
+          { name: '社長', salaryType: 'fixed', salary: 48000, count: 3 }
+        ]
+      },
+      { id: 'j_vid',  name: '動画クリエイター', cat: '職業', count: 1, salaryType: 'fixed',    salary: 10000, rankNo: '3〜10', upgrades: [{ name: '大人気動画クリエイター', salaryType: 'fixed', salary: 50000, count: 1 }] },
+      { id: 'j_dan',  name: 'ダンサー',         cat: '職業', count: 1, salaryType: 'fixed',    salary: 10000, rankNo: '1〜8',  upgrades: [{ name: 'プロデューサー', salaryType: 'fixed', salary: 60000, count: 1 }] },
+      { id: 'j_ani',  name: 'アニメーター',     cat: '職業', count: 1, salaryType: 'fixed',    salary: 10000, rankNo: '1〜8',  upgrades: [{ name: '監督', salaryType: 'fixed', salary: 65000, count: 1 }] },
+      { id: 'j_tal',  name: 'タレント',         cat: '職業', count: 1, salaryType: 'fixed',    salary: 12000, rankNo: '3〜10', upgrades: [{ name: '司会者', salaryType: 'fixed', salary: 42000, count: 1 }] },
+      { id: 'j_pat',  name: 'パティシエ',       cat: '職業', count: 1, salaryType: 'fixed',    salary: 16000, rankNo: '1〜8',  upgrades: [{ name: '世界的パティシエ', salaryType: 'fixed', salary: 40000, count: 1 }] },
+      { id: 'j_ath',  name: 'アスリート',       cat: '職業', count: 1, salaryType: 'fixed',    salary: 18000, rankNo: '2〜9',  upgrades: [{ name: 'トップアスリート', salaryType: 'fixed', salary: 55000, count: 1 }] },
+      { id: 'j_res',  name: '研究者',           cat: '職業', count: 1, salaryType: 'fixed',    salary: 20000, rankNo: '3〜10', upgrades: [{ name: '博士', salaryType: 'fixed', salary: 45000, count: 1 }] },
+      { id: 'j_doc',  name: '医師',             cat: '職業', count: 1, salaryType: 'fixed',    salary: 18000, rankNo: '2〜9',  upgrades: [{ name: '院長', salaryType: 'fixed', salary: 50000, count: 1 }] },
+      { id: 'j_des',  name: 'デザイナー',       cat: '職業', count: 1, salaryType: 'fixed',    salary: 18000, rankNo: '2〜9',  upgrades: [{ name: 'トップデザイナー', salaryType: 'fixed', salary: 40000, count: 1 }] },
+      { id: 'j_inv',  name: '投資家',           cat: '転職', count: 1, salaryType: 'roulette', salary: 5000,  rankNo: '3〜7',  upgrades: [{ name: '投資王', salaryType: 'roulette', salary: 10000, count: 1 }] },
+      { id: 'j_ast',  name: '宇宙飛行士',       cat: '転職', count: 1, salaryType: 'fixed',    salary: 20000, rankNo: '1〜5',  upgrades: [{ name: '宇宙船船長', salaryType: 'fixed', salary: 70000, count: 1 }] },
+      { id: 'j_law',  name: '弁護士',           cat: '転職', count: 1, salaryType: 'fixed',    salary: 20000, rankNo: '4〜8',  upgrades: [{ name: '国際弁護士', salaryType: 'fixed', salary: 65000, count: 1 }] },
+      { id: 'j_pro',  name: '大学教授',         cat: '転職', count: 1, salaryType: 'fixed',    salary: 23000, rankNo: '5〜9',  upgrades: [{ name: '大学学長', salaryType: 'fixed', salary: 50000, count: 1 }] },
+      { id: 'j_fwk',  name: '花火職人',         cat: '転職', count: 1, salaryType: 'fixed',    salary: 25000, rankNo: '2〜6',  upgrades: [{ name: '一流花火職人', salaryType: 'fixed', salary: 50000, count: 1 }] }
+    ]
+  },
+  {
+    id: 'ed_pocket',
+    name: 'ポケット版',
+    builtin: true,
+    currency: '$',
+    rouletteMax: 6,
+    startMoneyGuide: 5000,
+    goalPrizes: [100000, 50000, 30000],
+    goalBonusTrigger: '1か6',
+    goalBonusAmount: 20000,
+    frontierRate: 1000,
+    passengerBonus: 30000,
+    noteBorrow: 20000,
+    noteRepayNormal: 20000,
+    noteRepaySettle: 25000,
+    stockPrice: 3000,
+    stockMax: 8,
+    stockEndValue: 10000,
+    stockChallengeRate: 30000,
+    hasHouses: false,
+    houseMultiplier: 2,
+    bills: JSON.parse(JSON.stringify(DEFAULT_BILLS)),
+    insurances: [
+      { id: 'car',  name: '自動車保険', icon: '🚗', price: 1000, maturity: 0 },
+      { id: 'life', name: '生命保険',   icon: '❤️', price: 5000, maturity: 50000 }
+    ],
+    houses: [],
+    treasures: [
+      { id: 'pt1',  name: '高級はちみつ',       value: 6000 },
+      { id: 'pt2',  name: '木彫りの熊',         value: 7000 },
+      { id: 'pt3',  name: 'フォロワー8万人',    value: 8000 },
+      { id: 'pt4',  name: 'たこ焼き器',         value: 15000 },
+      { id: 'pt5',  name: 'レアカード',         value: 25000 },
+      { id: 'pt6',  name: '宝の地図',           value: 30000 },
+      { id: 'pt7',  name: 'コンサートチケット', value: 37000 },
+      { id: 'pt8',  name: '南国のチョコ',       value: 40000 },
+      { id: 'pt9',  name: '埋蔵金',             value: 45000 },
+      { id: 'pt10', name: '高級腕時計',         value: 80000 }
+    ],
+    jobs: [
+      { id: 'pj_emp', name: '会社員',           cat: '職業', count: 4, salaryType: 'fixed',    salary: 12000, rankNo: '1〜4',
+        upgrades: [
+          { name: '部長', salaryType: 'fixed', salary: 30000, count: 2 },
+          { name: '社長', salaryType: 'fixed', salary: 48000, count: 2 }
+        ]
+      },
+      { id: 'pj_vid', name: '動画クリエイター', cat: '職業', count: 1, salaryType: 'fixed',    salary: 10000, rankNo: '2〜6', upgrades: [{ name: '大人気動画クリエイター', salaryType: 'fixed', salary: 50000, count: 1 }] },
+      { id: 'pj_tal', name: 'タレント',         cat: '職業', count: 1, salaryType: 'fixed',    salary: 12000, rankNo: '2〜6', upgrades: [{ name: '司会者', salaryType: 'fixed', salary: 42000, count: 1 }] },
+      { id: 'pj_doc', name: '医師',             cat: '職業', count: 1, salaryType: 'fixed',    salary: 18000, rankNo: '2〜5', upgrades: [{ name: '院長', salaryType: 'fixed', salary: 50000, count: 1 }] },
+      { id: 'pj_res', name: '研究者',           cat: '職業', count: 1, salaryType: 'fixed',    salary: 20000, rankNo: '3〜6', upgrades: [{ name: '博士', salaryType: 'fixed', salary: 45000, count: 1 }] },
+      { id: 'pj_pro', name: '大学教授',         cat: '転職', count: 1, salaryType: 'fixed',    salary: 23000, rankNo: '4〜6', upgrades: [{ name: '大学学長', salaryType: 'fixed', salary: 50000, count: 1 }] },
+      { id: 'pj_inv', name: '投資家',           cat: '転職', count: 1, salaryType: 'roulette', salary: 5000,  rankNo: '3〜5', upgrades: [{ name: '投資王', salaryType: 'roulette', salary: 10000, count: 1 }] }
+    ]
+  }
+];
+
+let editions = loadEditions();
+let state = loadState();
+let setupDraft = null;
+let txDraft = null;
+let animTimer = null;
+
+function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+function loadEditions() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_EDITIONS));
+    if (Array.isArray(saved) && saved.length) return saved;
+  } catch {}
+  return deepClone(BUILTIN_EDITIONS);
+}
+
+function saveEditions() {
+  localStorage.setItem(STORAGE_EDITIONS, JSON.stringify(editions));
+}
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_STATE));
+    if (saved && Array.isArray(saved.players)) return saved;
+  } catch {}
+  return null;
+}
+
+function saveState() {
+  if (state) localStorage.setItem(STORAGE_STATE, JSON.stringify(state));
+  else localStorage.removeItem(STORAGE_STATE);
+  render();
+}
+
+function getEdition() {
+  if (!state) return editions[0];
+  return state.editionSnapshot || editions.find(e => e.id === state.editionId) || editions[0];
+}
+
+function fmt(num, ed = getEdition()) {
+  const n = Math.round(Number(num) || 0);
+  const abs = Math.abs(n).toLocaleString('ja-JP');
+  const sign = n < 0 ? '-' : '';
+  return ed.currency === '円' ? `${sign}${abs}円` : `${sign}${ed.currency}${abs}`;
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function pushHistory() {
+  if (!state) return;
+  const snap = JSON.stringify({
+    players: state.players,
+    turnIndex: state.turnIndex,
+    logs: state.logs
+  });
+  state.history.push(snap);
+  if (state.history.length > 20) state.history.shift();
+}
+
+function undo() {
+  if (!state || !state.history.length) return;
+  const prev = JSON.parse(state.history.pop());
+  state.players = prev.players;
+  state.turnIndex = prev.turnIndex;
+  state.logs = prev.logs;
+  saveState();
+}
+
+function addLog(fromLabel, toLabel, amountText, memo = '') {
+  const now = new Date();
+  const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  state.logs.unshift({ time, from: fromLabel, to: toLabel, amount: amountText, memo });
+  if (state.logs.length > 80) state.logs.pop();
+}
+
+/* =========================================================
+   お札の自動両替 & ズレ重ねHTML生成
+========================================================= */
+function decomposeBills(amount, bills) {
+  const sorted = [...bills].sort((a, b) => b.value - a.value);
+  let rem = Math.max(0, Math.floor(amount));
+  const out = [];
+  for (const b of sorted) {
+    if (b.value <= 0) continue;
+    const cnt = Math.floor(rem / b.value);
+    if (cnt > 0) {
+      out.push({ bill: b, count: cnt });
+      rem -= cnt * b.value;
+    }
+  }
+  return out;
+}
+
+function renderBillStacks(amount, notesCount = 0, ed = getEdition()) {
+  const stacks = decomposeBills(amount, ed.bills);
+  let html = '';
+
+  for (const { bill, count } of stacks) {
+    const visible = Math.min(count, 5);
+    const width = 78 + (visible - 1) * 5;
+    let pieces = '';
+    for (let i = 0; i < visible; i++) {
+      pieces += `<div class="bill-piece" style="background:${esc(bill.bg)};color:${esc(bill.fg)};left:${i*5}px;top:${i*2}px;">${esc(ed.currency === '円' ? bill.label : ed.currency + bill.label)}</div>`;
+    }
+    html += `<div class="bill-stack" style="width:${width}px;">${pieces}${count > 1 ? `<span class="bill-count">×${count}</span>` : ''}</div>`;
+  }
+
+  if (notesCount > 0) {
+    const visible = Math.min(notesCount, 5);
+    const width = 78 + (visible - 1) * 5;
+    let pieces = '';
+    for (let i = 0; i < visible; i++) {
+      pieces += `<div class="bill-piece bill-note" style="left:${i*5}px;top:${i*2}px;">手形</div>`;
+    }
+    html += `<div class="bill-stack" style="width:${width}px;">${pieces}<span class="bill-count" style="background:#dc2626;">×${notesCount}</span></div>`;
+  }
+
+  if (!html) {
+    return `<div class="bill-empty">${amount < 0 ? `不足 ${fmt(amount, ed)}` : 'お札なし（$0）'}</div>`;
+  }
+  return html;
+}
+
+function renderMiniBundle(amount, ed = getEdition()) {
+  const stacks = decomposeBills(amount, ed.bills);
+  const top = stacks[0]?.bill || ed.bills[0];
+  return `<div class="bill-stack" style="width:72px;height:36px;">
+    <div class="bill-piece" style="width:62px;height:30px;background:${esc(top.bg)};color:${esc(top.fg)};left:0;top:0;font-size:0.62rem;">${esc(ed.currency)}</div>
+    <div class="bill-piece" style="width:62px;height:30px;background:${esc(top.bg)};color:${esc(top.fg)};left:5px;top:3px;font-size:0.62rem;">${esc(ed.currency === '円' ? top.label : ed.currency + top.label)}</div>
+  </div>`;
+}
+
+/* =========================================================
+   お金移動アニメーション
+========================================================= */
+function partyInfo(id) {
+  if (id === 'bank') return { emo: '🏦', name: '銀行', color: '#38bdf8' };
+  if (id === 'all')  return { emo: '👥', name: '全員', color: '#f59e0b' };
+  const p = state.players.find(x => x.id === id);
+  return p ? { emo: p.avatar, name: p.name, color: p.color } : { emo: '👤', name: '?', color: '#94a3b8' };
+}
+
+function showFlowAnimation(fromId, toId, amount, memo = '') {
+  const f = partyInfo(fromId);
+  const t = partyInfo(toId);
+  const el = document.getElementById('flowAnim');
+  document.getElementById('animFrom').innerHTML = `<div class="emo">${esc(f.emo)}</div><div>${esc(f.name)}</div>`;
+  document.getElementById('animFrom').style.borderColor = f.color;
+  document.getElementById('animTo').innerHTML = `<div class="emo">${esc(t.emo)}</div><div>${esc(t.name)}</div>`;
+  document.getElementById('animTo').style.borderColor = t.color;
+  document.getElementById('animAmt').textContent = fmt(amount);
+  document.getElementById('animMemo').textContent = memo;
+
+  const bundle = document.getElementById('animBundle');
+  bundle.innerHTML = renderMiniBundle(amount);
+  bundle.style.animation = 'none';
+  void bundle.offsetWidth;
+  bundle.style.animation = '';
+
+  el.classList.add('open');
+  clearTimeout(animTimer);
+  animTimer = setTimeout(() => el.classList.remove('open'), 850);
+}
+
+/* =========================================================
+   スタート画面（新規ゲームセットアップ）
+========================================================= */
+function initSetupDraft() {
+  setupDraft = {
+    editionId: editions[0].id,
+    handoffEnabled: true,
+    players: [
+      { name: 'プレイヤー1', avatar: '🚗', color: COLORS[0] },
+      { name: 'プレイヤー2', avatar: '🚙', color: COLORS[1] },
+      { name: 'プレイヤー3', avatar: '🚕', color: COLORS[2] }
+    ]
+  };
+}
+
+function renderSetup() {
+  if (!setupDraft) initSetupDraft();
+  document.getElementById('appHeader').style.display = 'none';
+  document.getElementById('miniBar').style.display = 'none';
+  document.getElementById('bottomBar').style.display = 'none';
+
+  const ed = editions.find(e => e.id === setupDraft.editionId) || editions[0];
+  const main = document.getElementById('appMain');
+  main.innerHTML = `
+    <div class="setup-wrap">
+      <div style="text-align:center;margin:10px 0 18px;">
+        <div style="font-size:2.4rem;">🏦</div>
+        <h1 style="margin:4px 0;font-size:1.4rem;">人生ゲーム 銀行管理</h1>
+        <p class="hint">お札と矢印でわかりやすく資産管理</p>
+      </div>
+
+      <div class="setup-card">
+        <div class="form-group">
+          <label>遊ぶ版（エディション）</label>
+          <div style="display:flex;gap:8px;">
+            <select onchange="setupDraft.editionId=this.value;renderSetup();">
+              ${editions.map(e => `<option value="${e.id}" ${e.id===ed.id?'selected':''}>${esc(e.name)}</option>`).join('')}
+            </select>
+            <button class="icon-btn" onclick="openEditionManager()">版を管理</button>
+          </div>
+          <p class="hint">ルーレット1〜${ed.rouletteMax} / 保険${ed.insurances.length}種 / 株${ed.stockMax}枚 / ${ed.hasHouses ? `家${ed.houses.length}種` : '家なし'} / お宝${ed.treasures.length}種</p>
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;cursor:pointer;">
+          <input type="checkbox" style="width:auto;" ${setupDraft.handoffEnabled?'checked':''} onchange="setupDraft.handoffEnabled=this.checked">
+          次の人へ渡すときに「バトンタッチ画面」を表示する
+        </label>
+      </div>
+
+      <div class="setup-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong>プレイヤー（${setupDraft.players.length}人）</strong>
+          <button class="icon-btn" onclick="addSetupPlayer()">＋ 追加</button>
+        </div>
+        ${setupDraft.players.map((p, idx) => `
+          <div class="setup-player-row">
+            <select onchange="setupDraft.players[${idx}].avatar=this.value">
+              ${AVATARS.map(a => `<option value="${a}" ${a===p.avatar?'selected':''}>${a}</option>`).join('')}
+            </select>
+            <input type="text" value="${esc(p.name)}" oninput="setupDraft.players[${idx}].name=this.value" placeholder="名前">
+            <button type="button" class="color-dot" style="background:${p.color};" onclick="cycleSetupColor(${idx})"></button>
+            <button type="button" class="icon-btn" onclick="removeSetupPlayer(${idx})" ${setupDraft.players.length<=2?'disabled':''}>✕</button>
+          </div>
+        `).join('')}
+      </div>
+
+      <button class="btn-primary" style="width:100%;padding:16px;font-size:1.1rem;border-radius:14px;" onclick="startGame()">
+        ゲームを始める（全員 ${fmt(0, ed)} スタート）
+      </button>
+      <p class="hint" style="text-align:center;margin-top:8px;">※開始後、下部「🏦 全員配布」から初期資金（${fmt(ed.startMoneyGuide, ed)}など）を配れます</p>
+    </div>
+  `;
+}
+
+function addSetupPlayer() {
+  const n = setupDraft.players.length;
+  setupDraft.players.push({
+    name: `プレイヤー${n + 1}`,
+    avatar: AVATARS[n % AVATARS.length],
+    color: COLORS[n % COLORS.length]
+  });
+  renderSetup();
+}
+
+function removeSetupPlayer(idx) {
+  if (setupDraft.players.length <= 2) return;
+  setupDraft.players.splice(idx, 1);
+  renderSetup();
+}
+
+function cycleSetupColor(idx) {
+  const cur = COLORS.indexOf(setupDraft.players[idx].color);
+  setupDraft.players[idx].color = COLORS[(cur + 1) % COLORS.length];
+  renderSetup();
+}
+
+function startGame() {
+  const ed = editions.find(e => e.id === setupDraft.editionId) || editions[0];
+  state = {
+    editionId: ed.id,
+    editionSnapshot: deepClone(ed),
+    viewMode: 'turn',
+    handoffEnabled: setupDraft.handoffEnabled,
+    turnIndex: 0,
+    players: setupDraft.players.map((p, i) => ({
+      id: 'p_' + Date.now() + '_' + i,
+      name: p.name.trim() || `プレイヤー${i + 1}`,
+      avatar: p.avatar,
+      color: p.color,
+      money: 0,
+      notes: 0,
+      stocks: 0,
+      passengers: 0,
+      status: 'playing', // playing | goal | frontier
+      goalOrder: null,
+      job: null, // { jobId, name, salaryType, salary, rankNo, isUpgraded, hiddenUpgradeName }
+      insurances: {}, // insId -> 'none' | 'active' | 'used'
+      house: null, // { houseId, name, price }
+      treasures: [] // { id, name, value }
+    })),
+    logs: [],
+    history: []
+  };
+  addLog('🏦 銀行', '👥 全員', ed.name, 'ゲーム開始');
+  saveState();
+}
+
+/* =========================================================
+   メイン描画（手番モード / 銀行一覧モード）
+========================================================= */
+function render() {
+  if (!state) {
+    renderSetup();
+    return;
+  }
+
+  const ed = getEdition();
+  const cur = state.players[state.turnIndex] || state.players[0];
+  document.documentElement.style.setProperty('--accent', cur.color);
+
+  document.getElementById('appHeader').style.display = 'flex';
+  document.getElementById('miniBar').style.display = 'flex';
+  document.getElementById('bottomBar').style.display = state.viewMode === 'turn' ? 'flex' : 'none';
+
+  document.getElementById('edBadge').textContent = ed.name;
+  document.getElementById('viewToggleBtn').textContent = state.viewMode === 'turn' ? '一覧' : '手番';
+  document.getElementById('undoBtn').disabled = !state.history.length;
+
+  // ミニ・プレイヤーバー
+  document.getElementById('miniBar').innerHTML = state.players.map((p, i) => `
+    <button class="mini-chip ${i === state.turnIndex && state.viewMode === 'turn' ? 'active' : ''}"
+            style="${i === state.turnIndex ? `border-color:${p.color};` : ''}"
+            onclick="selectPlayer(${i})">
+      <span class="mini-avatar">${esc(p.avatar)}</span>
+      <div>
+        <div class="mini-name">
+          <span>${esc(p.name)}</span>
+          ${p.notes > 0 ? '<span class="dot-note" title="約束手形あり"></span>' : ''}
+          ${p.status === 'goal' ? `<span class="badge-status">${p.goalOrder}着</span>` : ''}
+          ${p.status === 'frontier' ? '<span class="badge-status frontier">開拓</span>' : ''}
+        </div>
+        <div class="mini-money" style="${p.money < 0 ? 'color:var(--danger);' : ''}">${fmt(p.money, ed)}</div>
+      </div>
+    </button>
+  `).join('');
+
+  if (state.viewMode === 'bank') {
+    renderBankList(ed);
+  } else {
+    renderTurnView(cur, ed);
+  }
+}
+
+function selectPlayer(idx) {
+  state.turnIndex = idx;
+  state.viewMode = 'turn';
+  saveState();
+}
+
+function toggleViewMode() {
+  state.viewMode = state.viewMode === 'turn' ? 'bank' : 'turn';
+  saveState();
+}
+
+function getJobDisplay(p, ed) {
+  if (!p.job) return { title: '職業なし', salaryText: `ルーレット×${fmt(1000, ed)}`, isUpgraded: false };
+  const s = p.job.salaryType === 'roulette'
+    ? `ルーレット×${fmt(p.job.salary, ed)}`
+    : fmt(p.job.salary, ed);
+  return { title: p.job.name, salaryText: s, isUpgraded: !!p.job.isUpgraded };
+}
+
+function renderTurnView(p, ed) {
+  const jobInfo = getJobDisplay(p, ed);
+  const totalTreasures = p.treasures.reduce((s, t) => s + t.value, 0);
+  const totalStocksUsed = state.players.reduce((s, x) => s + x.stocks, 0);
+
+  let specialHtml = '';
+  if (p.status === 'goal') {
+    specialHtml = `
+      <div class="special-banner">
+        <div>
+          <strong>🏆 億万長者の土地（${p.goalOrder}着）</strong>
+          <div class="tile-sub">毎ターン ルーレットで「${esc(ed.goalBonusTrigger)}」が出たら ${fmt(ed.goalBonusAmount, ed)}</div>
+        </div>
+        <button class="btn-warning" style="padding:10px 14px;" onclick="claimGoalBonus('${p.id}')">当たった！ +${fmt(ed.goalBonusAmount, ed)}</button>
+      </div>`;
+  } else if (p.status === 'frontier') {
+    specialHtml = `
+      <div class="special-banner frontier">
+        <div>
+          <strong>🏕 開拓地</strong>
+          <div class="tile-sub">毎ターン ルーレットの出目 × ${fmt(ed.frontierRate, ed)} の援助金</div>
+        </div>
+        <button class="btn-primary" style="padding:10px 14px;" onclick="openRoulettePayModal('${p.id}', ${ed.frontierRate}, '開拓地の援助金')">援助金をもらう</button>
+      </div>`;
+  }
+
+  const nextP = state.players[(state.turnIndex + 1) % state.players.length];
+  document.getElementById('nextTurnBtn').innerHTML = `次の人へ（${esc(nextP.avatar)} ${esc(nextP.name)}） ▶`;
+
+  document.getElementById('appMain').innerHTML = `
+    <div class="turn-hero" style="border-top-color:${p.color};">
+      <div class="hero-top">
+        <div class="hero-id">
+          <div class="hero-avatar" style="border-color:${p.color};">${esc(p.avatar)}</div>
+          <div>
+            <div class="hero-name">${esc(p.name)}</div>
+            <button class="hero-job-btn ${jobInfo.isUpgraded ? 'ranked' : ''}" onclick="openJobModal('${p.id}')">
+              <span>${jobInfo.isUpgraded ? '👑' : '💼'} ${esc(jobInfo.title)}</span>
+              <span>(${esc(jobInfo.salaryText)})</span>
+            </button>
+          </div>
+        </div>
+        <button class="state-pill" onclick="openStatusModal('${p.id}')">
+          ${p.status === 'playing' ? '🏁 ゴール/状態' : (p.status === 'goal' ? `🏆 ${p.goalOrder}着` : '🏕 開拓地')}
+        </button>
+      </div>
+
+      <div class="wallet-amount">
+        <div class="money-big ${p.money < 0 ? 'neg' : ''}">${fmt(p.money, ed)}</div>
+        ${p.notes > 0 ? `<button class="btn-danger" style="padding:5px 10px;font-size:0.76rem;" onclick="openNoteModal('${p.id}')">📄 手形 ${p.notes}枚（${fmt(p.notes * ed.noteRepayNormal, ed)}〜）</button>` : ''}
+      </div>
+
+      <div class="bill-board">
+        ${renderBillStacks(p.money, p.notes, ed)}
+      </div>
     </div>
 
-    <div class="form-group" id="targetGroup" style="display:none;">
-      <label>送金先プレイヤー</label>
-      <select id="txTarget"></select>
+    ${specialHtml}
+
+    <div class="action-grid">
+      <button class="act-btn act-in" onclick="openBankModal('bank','${p.id}')">
+        <span>＋ もらう</span>
+        <span class="act-flow">🏦 銀行 ━━▶ ${esc(p.avatar)}</span>
+      </button>
+      <button class="act-btn act-out" onclick="openBankModal('${p.id}','bank')">
+        <span>－ 払う</span>
+        <span class="act-flow">${esc(p.avatar)} ━━▶ 🏦 銀行</span>
+      </button>
+      <button class="act-btn act-send" onclick="openBankModal('${p.id}','other')">
+        <span>⇄ 送金・全員</span>
+        <span class="act-flow">${esc(p.avatar)} ⇄ 👤 / 👥</span>
+      </button>
+      <button class="act-btn act-settle" onclick="openSettlementModal('${p.id}')">
+        <span>📋 決算日</span>
+        <span class="act-flow">同乗者・手形・賭け</span>
+      </button>
+      ${p.status === 'playing' ? `
+      <button class="act-btn act-pay act-salary" onclick="triggerSalary('${p.id}')">
+        <span style="display:flex;align-items:center;gap:8px;">💰 給料日 <small style="opacity:0.85;">(${esc(jobInfo.salaryText)})</small></span>
+        <span class="act-flow">🏦 ━━▶ ${esc(p.avatar)}</span>
+      </button>` : ''}
     </div>
+
+    <div class="section-label">
+      <span>持ち物・資産</span>
+      <span style="font-size:0.72rem;">株 残り ${Math.max(0, ed.stockMax - totalStocksUsed)}/${ed.stockMax}枚</span>
+    </div>
+
+    <div class="assets-grid">
+      <div class="asset-tile wide">
+        <div class="tile-head">
+          <span>保険証券（各1回限り）</span>
+          <span class="tile-sub">ONで自動支払 / OFFで満期・使用</span>
+        </div>
+        <div class="tile-row">
+          ${ed.insurances.map(ins => {
+            const st = p.insurances[ins.id] || 'none';
+            const cls = st === 'active' ? 'active' : (st === 'used' ? 'used' : '');
+            const statusText = st === 'active' ? '加入中' : (st === 'used' ? '使用/満期済' : fmt(ins.price, ed));
+            return `
+              <button class="ins-chip ${cls}" onclick="onTapInsurance('${p.id}','${ins.id}')">
+                <span>${esc(ins.icon)} ${esc(ins.name)}</span>
+                <small>${esc(statusText)}</small>
+              </button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="asset-tile">
+        <div class="tile-head">
+          <span>📈 株券</span>
+          <span class="tile-sub">${fmt(ed.stockPrice, ed)}/枚</span>
+        </div>
+        <div class="mini-ctrl">
+          <button onclick="openStockSellModal('${p.id}')" ${p.stocks <= 0 ? 'disabled' : ''}>−</button>
+          <span class="tile-val">${p.stocks} 枚</span>
+          <button onclick="openStockBuyModal('${p.id}')">＋</button>
+        </div>
+      </div>
+
+      <div class="asset-tile">
+        <div class="tile-head">
+          <span>📄 約束手形</span>
+          <span class="tile-sub">${fmt(ed.noteBorrow, ed)}/枚</span>
+        </div>
+        <div class="mini-ctrl">
+          <button onclick="openNoteModal('${p.id}')">管理 (${p.notes}枚)</button>
+        </div>
+      </div>
+
+      ${ed.hasHouses ? `
+      <div class="asset-tile">
+        <div class="tile-head">
+          <span>🏠 家</span>
+          <span class="tile-sub">精算×${ed.houseMultiplier}</span>
+        </div>
+        <button style="text-align:left;padding:8px 10px;background:var(--bg);border:1px solid var(--border);" onclick="openHouseModal('${p.id}')">
+          <div class="tile-val" style="font-size:0.9rem;">${p.house ? esc(p.house.name) : '未所持'}</div>
+          <div class="tile-sub">${p.house ? `精算 ${fmt(p.house.price * ed.houseMultiplier, ed)}` : 'タップして購入・獲得'}</div>
+        </button>
+      </div>` : ''}
+
+      <div class="asset-tile">
+        <div class="tile-head">
+          <span>💎 お宝</span>
+          <span class="tile-sub">${p.treasures.length}枚</span>
+        </div>
+        <button style="text-align:left;padding:8px 10px;background:var(--bg);border:1px solid var(--border);" onclick="openTreasureModal('${p.id}')">
+          <div class="tile-val" style="font-size:0.9rem;">${fmt(totalTreasures, ed)}</div>
+          <div class="tile-sub">タップして追加・譲渡</div>
+        </button>
+      </div>
+
+      <div class="asset-tile ${ed.hasHouses ? 'wide' : ''}">
+        <div class="tile-head">
+          <span>👨‍👩‍👧‍👦 同乗者ピン（自分以外）</span>
+          <span class="tile-sub">決算日 ${fmt(p.passengers * ed.passengerBonus, ed)}</span>
+        </div>
+        <div class="mini-ctrl">
+          <button onclick="changePassenger('${p.id}', -1)" ${p.passengers <= 0 ? 'disabled' : ''}>−</button>
+          <span class="tile-val">${p.passengers} 人</span>
+          <button onclick="changePassenger('${p.id}', 1)">＋</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderBankList(ed) {
+  document.getElementById('appMain').innerHTML = `
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+      <button class="btn-primary" style="flex:1;padding:11px;" onclick="openBankModal('bank','all')">🏦 銀行 → 全員配布</button>
+      <button class="btn-warning" style="flex:1;padding:11px;" onclick="openDividendModal()">📈 株配当・チャレンジ</button>
+      <button class="btn-purple" style="flex:1;padding:11px;" onclick="openFinalScoreModal()">🏆 最終精算</button>
+    </div>
+    <div class="bank-grid">
+      ${state.players.map((p, i) => {
+        const jobInfo = getJobDisplay(p, ed);
+        const tSum = p.treasures.reduce((s, t) => s + t.value, 0);
+        const activeIns = ed.insurances.filter(ins => p.insurances[ins.id] === 'active').map(x => x.icon).join(' ');
+        return `
+          <div class="bank-card" style="border-left-color:${p.color};" onclick="selectPlayer(${i})">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${esc(p.avatar)} ${esc(p.name)}</strong>
+              <span style="font-size:1.25rem;font-weight:900;${p.money<0?'color:var(--danger);':''}">${fmt(p.money, ed)}</span>
+            </div>
+            <div class="bank-tags">
+              <span class="tag">${jobInfo.isUpgraded?'👑':'💼'} ${esc(jobInfo.title)}</span>
+              ${p.notes > 0 ? `<span class="tag danger">📄 手形×${p.notes}</span>` : ''}
+              ${p.stocks > 0 ? `<span class="tag good">📈 株×${p.stocks}</span>` : ''}
+              ${p.house ? `<span class="tag good">🏠 ${esc(p.house.name)}</span>` : ''}
+              ${p.treasures.length > 0 ? `<span class="tag good">💎 ${p.treasures.length}枚 (${fmt(tSum, ed)})</span>` : ''}
+              ${activeIns ? `<span class="tag">${activeIns}</span>` : ''}
+              ${p.status === 'goal' ? `<span class="tag" style="background:var(--warning);color:#451a03;">🏆 ${p.goalOrder}着</span>` : ''}
+              ${p.status === 'frontier' ? `<span class="tag">🏕 開拓地</span>` : ''}
+            </div>
+          </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+/* =========================================================
+   手番進行・バトンタッチ
+========================================================= */
+function nextTurn() {
+  state.turnIndex = (state.turnIndex + 1) % state.players.length;
+  saveState();
+  if (state.handoffEnabled) {
+    const p = state.players[state.turnIndex];
+    const overlay = document.getElementById('handoffOverlay');
+    document.getElementById('handoffAvatar').textContent = p.avatar;
+    document.getElementById('handoffAvatar').style.borderColor = p.color;
+    document.getElementById('handoffName').textContent = `${p.name} の番`;
+    document.getElementById('handoffSub').textContent =
+      p.status === 'goal' ? '億万長者の土地（ルーレット特典）' :
+      p.status === 'frontier' ? '開拓地（援助金ルーレット）' : 'スマホを受け取ったら押してください';
+    document.getElementById('handoffGoBtn').style.background = p.color;
+    overlay.classList.add('open');
+  }
+}
+
+function closeHandoff() {
+  document.getElementById('handoffOverlay').classList.remove('open');
+}
+
+/* =========================================================
+   支払い処理 ＋ 約束手形自動アシスト
+========================================================= */
+function requestPayment(playerId, amount, memo, onSuccess, toId = 'bank') {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  if (amount <= 0) {
+    onSuccess(0);
+    return;
+  }
+  if (p.money >= amount) {
+    pushHistory();
+    p.money -= amount;
+    if (toId !== 'bank' && toId !== 'all') {
+      const t = state.players.find(x => x.id === toId);
+      if (t) t.money += amount;
+    }
+    onSuccess(0);
+    addLog(partyInfo(playerId).name, partyInfo(toId).name, fmt(amount, ed), memo);
+    saveState();
+    showFlowAnimation(playerId, toId, amount, memo);
+    return;
+  }
+
+  // 残高不足 → 約束手形アシストモーダル
+  const shortage = amount - p.money;
+  const needNotes = Math.ceil(shortage / ed.noteBorrow);
+  const borrowAmt = needNotes * ed.noteBorrow;
+
+  openModal(`
+    <div class="modal-head">
+      <h2>⚠️ お金が足りません</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    <p style="margin:0 0 10px;font-size:0.9rem;">
+      支払額 <strong>${fmt(amount, ed)}</strong> に対して、手持ちが <strong>${fmt(p.money, ed)}</strong> です（不足 ${fmt(shortage, ed)}）。
+    </p>
+    <div class="edit-row">
+      <div><strong>約束手形を ${needNotes}枚 借りて支払う</strong></div>
+      <div class="hint">🏦 銀行 ➔ ${esc(p.name)}：+${fmt(borrowAmt, ed)}（手形+${needNotes}枚）<br>支払後残高：${fmt(p.money + borrowAmt - amount, ed)}</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="closeModal()">やめる</button>
+      <button class="btn-danger" id="confirmBorrowPay">手形 ${needNotes}枚借りて支払う</button>
+    </div>
+  `);
+
+  document.getElementById('confirmBorrowPay').onclick = () => {
+    pushHistory();
+    p.notes += needNotes;
+    p.money += borrowAmt;
+    addLog('🏦 銀行', p.name, fmt(borrowAmt, ed), `約束手形 ×${needNotes} 借入`);
+    p.money -= amount;
+    if (toId !== 'bank' && toId !== 'all') {
+      const t = state.players.find(x => x.id === toId);
+      if (t) t.money += amount;
+    }
+    onSuccess(needNotes);
+    addLog(partyInfo(playerId).name, partyInfo(toId).name, fmt(amount, ed), memo);
+    closeModal();
+    saveState();
+    showFlowAnimation(playerId, toId, amount, `${memo}（手形+${needNotes}枚）`);
+  };
+}
+
+/* =========================================================
+   矢印取引ボード（銀行入出金・送金・全員イベント）
+========================================================= */
+function openBankModal(fromId, toId) {
+  const ed = getEdition();
+  let resolvedTo = toId;
+  if (toId === 'other') {
+    const others = state.players.filter(x => x.id !== fromId);
+    resolvedTo = others.length ? others[0].id : 'all';
+  }
+  txDraft = { from: fromId, to: resolvedTo, amount: 0, memo: '', picking: null };
+  renderTxModal();
+}
+
+function renderTxModal() {
+  const ed = getEdition();
+  const f = partyInfo(txDraft.from);
+  const t = partyInfo(txDraft.to);
+
+  // ガイドボタンの生成
+  let guides = [];
+  if (txDraft.from === 'bank' && txDraft.to === 'all') {
+    guides.push({ label: `初期資金 ${fmt(ed.startMoneyGuide, ed)}`, val: ed.startMoneyGuide, memo: '初期資金' });
+  }
+  if (txDraft.from === 'bank' && txDraft.to !== 'bank' && txDraft.to !== 'all') {
+    ed.goalPrizes.forEach((pr, idx) => {
+      guides.push({ label: `${idx + 1}着賞金 ${fmt(pr, ed)}`, val: pr, memo: `${idx + 1}着ゴール賞金` });
+    });
+  }
+
+  let pickerHtml = '';
+  if (txDraft.picking) {
+    const side = txDraft.picking;
+    const options = [
+      { id: 'bank', label: '🏦 銀行' },
+      { id: 'all',  label: '👥 全員' },
+      ...state.players.map(p => ({ id: p.id, label: `${p.avatar} ${p.name}` }))
+    ];
+    pickerHtml = `
+      <div class="party-picker">
+        <div style="width:100%;font-size:0.74rem;color:var(--muted);">${side === 'from' ? '出す側' : 'もらう側'}を選択：</div>
+        ${options.map(o => `<button onclick="setTxParty('${side}','${o.id}')">${esc(o.label)}</button>`).join('')}
+      </div>`;
+  }
+
+  const isMulti = txDraft.from === 'all' || txDraft.to === 'all';
+
+  openModal(`
+    <div class="modal-head">
+      <h2>💸 お金のやり取り</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="tx-arrow-board">
+      <button class="tx-party-btn" style="border-color:${f.color};" onclick="txDraft.picking='from';renderTxModal();">
+        <span class="lbl">出す側（タップ変更）</span>
+        <span class="emo">${esc(f.emo)}</span>
+        <span class="nm">${esc(f.name)}</span>
+      </button>
+      <button class="tx-swap-btn" onclick="swapTxParties()">
+        <span>━━▶</span>
+        <small>反転</small>
+      </button>
+      <button class="tx-party-btn" style="border-color:${t.color};" onclick="txDraft.picking='to';renderTxModal();">
+        <span class="lbl">もらう側（タップ変更）</span>
+        <span class="emo">${esc(t.emo)}</span>
+        <span class="nm">${esc(t.name)}</span>
+      </button>
+    </div>
+
+    ${pickerHtml}
 
     <div class="form-group">
-      <label>金額</label>
-      <input type="number" id="txAmount" inputmode="numeric" placeholder="0" step="1000" min="0">
-      <div class="quick-amounts">
-        <button type="button" onclick="addAmount(1000)">+1,000</button>
-        <button type="button" onclick="addAmount(5000)">+5,000</button>
-        <button type="button" onclick="addAmount(10000)">+10,000</button>
-        <button type="button" onclick="addAmount(50000)">+50,000</button>
-        <button type="button" onclick="addAmount(100000)">+100,000</button>
-        <button type="button" onclick="document.getElementById('txAmount').value=''">クリア</button>
+      <label>${isMulti ? '1人あたりの金額' : '金額'}（お札ボタンで加算／タップでクリア）</label>
+      <div class="bill-board" style="margin-bottom:8px;cursor:pointer;" onclick="txDraft.amount=0;renderTxModal();" title="タップでクリア">
+        ${renderBillStacks(txDraft.amount, 0, ed)}
       </div>
+      <div style="display:flex;gap:6px;">
+        <input type="number" id="txNumInput" inputmode="numeric" value="${txDraft.amount || ''}" placeholder="0" step="1000" min="0"
+               oninput="txDraft.amount=Math.max(0,parseInt(this.value,10)||0);updateTxPreview();">
+        <button class="icon-btn" onclick="txDraft.amount=0;renderTxModal();">クリア</button>
+      </div>
+      <div class="bill-keypad">
+        ${[...ed.bills].sort((a,b)=>a.value-b.value).map(b => `
+          <button class="bill-key" style="background:${esc(b.bg)};color:${esc(b.fg)};" onclick="addTxBill(${b.value})">
+            +${esc(ed.currency === '円' ? b.label : ed.currency + b.label)}
+          </button>`).join('')}
+      </div>
+      ${guides.length ? `
+        <div class="guide-pills">
+          ${guides.map(g => `<button onclick="txDraft.amount=${g.val};txDraft.memo='${esc(g.memo)}';renderTxModal();">${esc(g.label)}</button>`).join('')}
+        </div>` : ''}
     </div>
 
     <div class="form-group">
       <label>メモ（任意）</label>
-      <input type="text" id="txMemo" placeholder="例: 家購入、お祝い金、罰金など">
+      <input type="text" value="${esc(txDraft.memo)}" oninput="txDraft.memo=this.value" placeholder="例: マスの指示、お祝い金など">
     </div>
 
-    <div class="modal-footer">
-      <button class="btn-sm" onclick="closeModal('bankModal')">キャンセル</button>
-      <button class="btn-primary" onclick="executeTx()">実行</button>
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="closeModal()">閉じる</button>
+      <button class="btn-primary" onclick="executeTx()" ${txDraft.amount <= 0 || txDraft.from === txDraft.to ? 'disabled' : ''}>
+        実行（${fmt(txDraft.amount, ed)}）
+      </button>
     </div>
-  </div>
-</div>
+  `);
+}
 
-<!-- プレイヤー編集・追加モーダル -->
-<div id="playerModal" class="modal-backdrop">
-  <div class="modal">
-    <h2 id="playerModalTitle">プレイヤー設定</h2>
-    <input type="hidden" id="editPlayerId">
+function setTxParty(side, id) {
+  txDraft[side] = id;
+  txDraft.picking = null;
+  renderTxModal();
+}
 
-    <div class="form-group">
-      <label>名前</label>
-      <input type="text" id="pName" placeholder="プレイヤー名">
-    </div>
+function swapTxParties() {
+  const tmp = txDraft.from;
+  txDraft.from = txDraft.to;
+  txDraft.to = tmp;
+  txDraft.picking = null;
+  renderTxModal();
+}
 
-    <div class="form-group">
-      <label>テーマカラー</label>
-      <select id="pColor">
-        <option value="#38bdf8">ブルー</option>
-        <option value="#f43f5e">レッド</option>
-        <option value="#22c55e">グリーン</option>
-        <option value="#f59e0b">イエロー</option>
-        <option value="#a855f7">パープル</option>
-        <option value="#ec4899">ピンク</option>
-      </select>
-    </div>
+function addTxBill(val) {
+  txDraft.amount += val;
+  renderTxModal();
+}
 
-    <div class="form-group">
-      <label>職業プリセット（選ぶと自動入力）</label>
-      <select id="jobPreset" onchange="applyJobPreset()">
-        <option value="">-- プリセットから選ぶ --</option>
-        <option value="フリーター,10000">フリーター（10,000）</option>
-        <option value="ビジネスマン,20000">ビジネスマン（20,000）</option>
-        <option value="公務員,25000">公務員（25,000）</option>
-        <option value="エンジニア,30000">エンジニア（30,000）</option>
-        <option value="タレント,40000">タレント（40,000）</option>
-        <option value="医者,50000">医者（50,000）</option>
-        <option value="プロスポーツ選手,60000">プロスポーツ選手（60,000）</option>
-        <option value="社長,80000">社長（80,000）</option>
-      </select>
-    </div>
+function updateTxPreview() {
+  const ed = getEdition();
+  const board = document.querySelector('#modalContent .bill-board');
+  if (board) board.innerHTML = renderBillStacks(txDraft.amount, 0, ed);
+  const execBtn = document.querySelector('#modalContent .btn-primary');
+  if (execBtn) {
+    execBtn.disabled = txDraft.amount <= 0 || txDraft.from === txDraft.to;
+    execBtn.textContent = `実行（${fmt(txDraft.amount, ed)}）`;
+  }
+}
 
-    <div class="form-group">
-      <label>職業名</label>
-      <input type="text" id="pJob" placeholder="例: エンジニア">
-    </div>
+function executeTx() {
+  const { from, to, amount, memo } = txDraft;
+  const ed = getEdition();
+  if (!amount || amount <= 0 || from === to) return;
 
-    <div class="form-group">
-      <label>給料額</label>
-      <input type="number" id="pSalary" inputmode="numeric" step="1000" min="0">
-    </div>
-
-    <div class="modal-footer">
-      <button class="btn-danger" id="deletePlayerBtn" onclick="deletePlayer()" style="display:none; flex:0.6;">削除</button>
-      <button class="btn-sm" onclick="closeModal('playerModal')">閉じる</button>
-      <button class="btn-primary" onclick="savePlayer()">保存</button>
-    </div>
-  </div>
-</div>
-
-<!-- 株配当モーダル -->
-<div id="dividendModal" class="modal-backdrop">
-  <div class="modal">
-    <h2>📈 株の配当を一括支給</h2>
-    <div class="form-group">
-      <label>1株あたりの配当額</label>
-      <input type="number" id="divAmount" inputmode="numeric" value="10000" step="1000" min="0">
-    </div>
-    <p style="font-size:0.82rem; color:var(--text-muted); margin:0;">
-      株を1枚以上持っている全プレイヤーに「所持株数 × 配当額」を自動で加算します。
-    </p>
-    <div class="modal-footer">
-      <button class="btn-sm" onclick="closeModal('dividendModal')">キャンセル</button>
-      <button class="btn-warning" onclick="executeDividend()">支給する</button>
-    </div>
-  </div>
-</div>
-
-<!-- 履歴モーダル -->
-<div id="logModal" class="modal-backdrop">
-  <div class="modal">
-    <h2>📜 取引履歴</h2>
-    <ul id="logList" class="log-list"></ul>
-    <div class="modal-footer">
-      <button class="btn-sm" onclick="closeModal('logModal')">閉じる</button>
-    </div>
-  </div>
-</div>
-
-<!-- 設定モーダル -->
-<div id="settingsModal" class="modal-backdrop">
-  <div class="modal">
-    <h2>⚙ 設定・リセット</h2>
-    <div class="form-group">
-      <label>通貨単位</label>
-      <select id="unitSelect" onchange="changeUnit()">
-        <option value="$">$（ドル）</option>
-        <option value="円">円</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label>全員一括操作</label>
-      <button class="btn-success" style="width:100%; padding:10px;" onclick="payAllSalaries()">💰 全員に給料を支給</button>
-    </div>
-    <hr style="border-color:var(--border); margin:16px 0;">
-    <button class="btn-danger" style="width:100%; padding:10px;" onclick="resetGame()">🗑 ゲームを初期状態にリセット</button>
-    <div class="modal-footer">
-      <button class="btn-sm" onclick="closeModal('settingsModal')">閉じる</button>
-    </div>
-  </div>
-</div>
-
-<script>
-  const STORAGE_KEY = 'life_game_bank_pwa_v1';
-  const DEFAULT_MONEY = 10000;
-
-  let state = loadState();
-  let currentTxPlayerId = null;
-  let currentTxMode = 'in';
-
-  function createInitialState() {
-    return {
-      unit: '$',
-      players: [
-        { id: 'p1', name: 'プレイヤー1', color: '#38bdf8', money: DEFAULT_MONEY, job: 'フリーター', salary: 10000, stocks: 0, insurances: { car: false, life: false, fire: false } },
-        { id: 'p2', name: 'プレイヤー2', color: '#f43f5e', money: DEFAULT_MONEY, job: 'フリーター', salary: 10000, stocks: 0, insurances: { car: false, life: false, fire: false } }
-      ],
-      logs: [],
-      history: []
-    };
+  // 1. 銀行 → 個人
+  if (from === 'bank' && to !== 'all') {
+    const p = state.players.find(x => x.id === to);
+    pushHistory();
+    p.money += amount;
+    addLog('🏦 銀行', p.name, fmt(amount, ed), memo);
+    closeModal();
+    saveState();
+    showFlowAnimation('bank', to, amount, memo);
+    return;
   }
 
-  function loadState() {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved) : createInitialState();
-    } catch {
-      return createInitialState();
+  // 2. 銀行 → 全員
+  if (from === 'bank' && to === 'all') {
+    pushHistory();
+    state.players.forEach(p => { p.money += amount; });
+    addLog('🏦 銀行', '👥 全員', `各 ${fmt(amount, ed)}`, memo);
+    closeModal();
+    saveState();
+    showFlowAnimation('bank', 'all', amount, memo || '全員へ配布');
+    return;
+  }
+
+  // 3. 全員 → 銀行
+  if (from === 'all' && to === 'bank') {
+    pushHistory();
+    state.players.forEach(p => { p.money -= amount; });
+    addLog('👥 全員', '🏦 銀行', `各 ${fmt(amount, ed)}`, memo);
+    closeModal();
+    saveState();
+    showFlowAnimation('all', 'bank', amount, memo || '全員から支払');
+    return;
+  }
+
+  // 4. 全員 → 個人（お祝い金など）
+  if (from === 'all' && to !== 'bank') {
+    const target = state.players.find(x => x.id === to);
+    const others = state.players.filter(x => x.id !== to);
+    pushHistory();
+    others.forEach(o => { o.money -= amount; });
+    target.money += amount * others.length;
+    addLog('👥 全員', target.name, `各 ${fmt(amount, ed)}（計${fmt(amount * others.length, ed)}）`, memo);
+    closeModal();
+    saveState();
+    showFlowAnimation('all', to, amount * others.length, memo || `1人 ${fmt(amount, ed)}`);
+    return;
+  }
+
+  // 5. 個人 → 全員
+  if (from !== 'bank' && to === 'all') {
+    const others = state.players.filter(x => x.id !== from);
+    const total = amount * others.length;
+    closeModal();
+    requestPayment(from, total, memo || `全員へ各${fmt(amount, ed)}`, () => {
+      others.forEach(o => { o.money += amount; });
+    }, 'all');
+    return;
+  }
+
+  // 6. 個人 → 銀行 or 個人 → 個人（手形アシスト付き）
+  closeModal();
+  requestPayment(from, amount, memo, () => {}, to);
+}
+
+/* =========================================================
+   給料日 & ルーレット支給
+========================================================= */
+function triggerSalary(playerId) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+
+  if (!p.job) {
+    openRoulettePayModal(playerId, 1000, '給料日（職業なし）');
+    return;
+  }
+  if (p.job.salaryType === 'roulette') {
+    openRoulettePayModal(playerId, p.job.salary, `給料日（${p.job.name}）`);
+    return;
+  }
+
+  pushHistory();
+  p.money += p.job.salary;
+  addLog('🏦 銀行', p.name, fmt(p.job.salary, ed), `給料日（${p.job.name}）`);
+  saveState();
+  showFlowAnimation('bank', p.id, p.job.salary, `給料日（${p.job.name}）`);
+}
+
+function openRoulettePayModal(playerId, rate, label) {
+  const ed = getEdition();
+  const nums = Array.from({ length: ed.rouletteMax }, (_, i) => i + 1);
+  openModal(`
+    <div class="modal-head">
+      <h2>🎯 ${esc(label)}</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    <p class="hint">ルーレットの出目をタップしてください（出目 × ${fmt(rate, ed)}）</p>
+    <div class="roulette-grid ${ed.rouletteMax <= 6 ? 'cols-3' : ''}">
+      ${nums.map(n => `
+        <button class="roulette-btn" onclick="payRoulette('${playerId}', ${n}, ${rate}, '${esc(label)}')">
+          <span>${n}</span>
+          <small>${fmt(n * rate, ed)}</small>
+        </button>`).join('')}
+    </div>
+  `);
+}
+
+function payRoulette(playerId, roll, rate, label) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  const amt = roll * rate;
+  pushHistory();
+  p.money += amt;
+  addLog('🏦 銀行', p.name, fmt(amt, ed), `${label}（出目${roll}）`);
+  closeModal();
+  saveState();
+  showFlowAnimation('bank', p.id, amt, `${label}（出目${roll}）`);
+}
+
+function claimGoalBonus(playerId) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  pushHistory();
+  p.money += ed.goalBonusAmount;
+  addLog('🏦 銀行', p.name, fmt(ed.goalBonusAmount, ed), `ゴール特典（${ed.goalBonusTrigger}）`);
+  saveState();
+  showFlowAnimation('bank', p.id, ed.goalBonusAmount, `ゴール特典（${ed.goalBonusTrigger}）`);
+}
+
+/* =========================================================
+   職業・転職・ランクアップ（会社員シークレット対応）
+========================================================= */
+function countJobUsed(jobId, excludePlayerId = null) {
+  return state.players.filter(p => p.id !== excludePlayerId && p.job && p.job.jobId === jobId).length;
+}
+
+function countUpgradeUsed(jobId, upgName, excludePlayerId = null) {
+  return state.players.filter(p =>
+    p.id !== excludePlayerId && p.job && p.job.jobId === jobId &&
+    (p.job.hiddenUpgradeName === upgName || (p.job.isUpgraded && p.job.name === upgName))
+  ).length;
+}
+
+function openJobModal(playerId) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  const curJobDef = p.job ? ed.jobs.find(j => j.id === p.job.jobId) : null;
+
+  let rankSection = '';
+  if (p.job && !p.job.isUpgraded && curJobDef && curJobDef.upgrades.length) {
+    const isSecret = curJobDef.upgrades.length > 1;
+    rankSection = `
+      <div class="edit-row" style="border-color:var(--warning);margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>👑 ランクアップ（出目: ${esc(p.job.rankNo || '-')}）</strong>
+          <span class="hint" style="margin:0;">${isSecret ? '昇格先：？？？（めくるまで秘密）' : `昇格先：${esc(curJobDef.upgrades[0].name)}`}</span>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:4px;">
+          <button class="btn-warning" style="flex:1;padding:10px;font-size:0.85rem;" onclick="doRankUp('${p.id}', true)">ランクアップ＋給料</button>
+          <button class="icon-btn" style="flex:1;padding:10px;font-size:0.82rem;" onclick="doRankUp('${p.id}', false)">ランクアップのみ</button>
+        </div>
+        ${isSecret ? `
+          <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;">
+            <span class="hint" style="width:100%;margin:0;">実物カードに合わせる場合（手動選択）：</span>
+            ${curJobDef.upgrades.map(u => `<button class="icon-btn" style="font-size:0.75rem;" onclick="doRankUp('${p.id}', true, '${esc(u.name)}')">${esc(u.name)} (${fmt(u.salary, ed)})</button>`).join('')}
+          </div>` : ''}
+      </div>`;
+  }
+
+  const renderJobGroup = (cat) => {
+    const list = ed.jobs.filter(j => j.cat === cat);
+    if (!list.length) return '';
+    return `
+      <div class="section-label"><span>${esc(cat)}カード</span></div>
+      <div class="pick-list" style="margin-bottom:12px;">
+        ${list.map(j => {
+          const used = countJobUsed(j.id, p.id);
+          const rem = Math.max(0, j.count - used);
+          const salStr = j.salaryType === 'roulette' ? `ルーレット×${fmt(j.salary, ed)}` : fmt(j.salary, ed);
+          return `
+            <button class="pick-item ${rem <= 0 ? 'owned' : ''}" onclick="assignJob('${p.id}','${j.id}')">
+              <div>
+                <strong>${esc(j.name)}</strong>
+                <div class="sub">給料 ${esc(salStr)} ／ ランクNo.${esc(j.rankNo || '-')}</div>
+              </div>
+              <span class="tag ${rem > 0 ? 'good' : 'danger'}">残 ${rem}/${j.count}</span>
+            </button>`;
+        }).join('')}
+      </div>`;
+  };
+
+  openModal(`
+    <div class="modal-head">
+      <h2>💼 ${esc(p.name)} の職業</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    ${rankSection}
+    ${renderJobGroup('職業')}
+    ${renderJobGroup('転職')}
+    <div style="display:flex;gap:8px;">
+      <button class="btn-ghost" style="flex:1;padding:10px;" onclick="clearJob('${p.id}')">職業なしに戻す</button>
+    </div>
+  `);
+}
+
+function assignJob(playerId, jobId) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  const j = ed.jobs.find(x => x.id === jobId);
+  if (!j) return;
+
+  const used = countJobUsed(jobId, playerId);
+  if (used >= j.count && !confirm(`${j.name} はすでに在庫上限です。上書きで就きますか？`)) return;
+
+  // 複数候補（会社員→部長/社長）は在庫からランダムで裏側に割当
+  let hiddenUpgradeName = j.upgrades[0]?.name || null;
+  if (j.upgrades.length > 1) {
+    const pool = [];
+    j.upgrades.forEach(u => {
+      const uUsed = countUpgradeUsed(jobId, u.name, playerId);
+      const uRem = Math.max(0, (u.count || 1) - uUsed);
+      for (let i = 0; i < uRem; i++) pool.push(u.name);
+    });
+    if (pool.length) {
+      hiddenUpgradeName = pool[Math.floor(Math.random() * pool.length)];
+    } else {
+      hiddenUpgradeName = j.upgrades[Math.floor(Math.random() * j.upgrades.length)].name;
     }
   }
 
-  function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    render();
+  pushHistory();
+  p.job = {
+    jobId: j.id,
+    name: j.name,
+    salaryType: j.salaryType,
+    salary: j.salary,
+    rankNo: j.rankNo,
+    isUpgraded: false,
+    hiddenUpgradeName
+  };
+  addLog(p.name, '💼 職業', j.name, '就職・転職');
+  closeModal();
+  saveState();
+}
+
+function doRankUp(playerId, withSalary, forcedName = null) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  const j = ed.jobs.find(x => x.id === p.job?.jobId);
+  if (!j || !j.upgrades.length) return;
+
+  const targetName = forcedName || p.job.hiddenUpgradeName || j.upgrades[0].name;
+  const upg = j.upgrades.find(u => u.name === targetName) || j.upgrades[0];
+
+  pushHistory();
+  p.job.name = upg.name;
+  p.job.salaryType = upg.salaryType;
+  p.job.salary = upg.salary;
+  p.job.isUpgraded = true;
+  addLog(p.name, '👑 ランクアップ', upg.name, '');
+  closeModal();
+  saveState();
+
+  if (withSalary) {
+    triggerSalary(playerId);
+  }
+}
+
+function clearJob(playerId) {
+  const p = state.players.find(x => x.id === playerId);
+  pushHistory();
+  p.job = null;
+  addLog(p.name, '💼 職業', '職業なし', '');
+  closeModal();
+  saveState();
+}
+
+/* =========================================================
+   保険（ON自動支払 / OFF金額入力・満期ガイド）
+========================================================= */
+function onTapInsurance(playerId, insId) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  const ins = ed.insurances.find(x => x.id === insId);
+  const cur = p.insurances[insId] || 'none';
+
+  if (cur === 'none') {
+    openModal(`
+      <div class="modal-head">
+        <h2>${esc(ins.icon)} ${esc(ins.name)} に加入</h2>
+        <button class="close-x" onclick="closeModal()">✕</button>
+      </div>
+      <p style="margin:0 0 12px;font-size:0.9rem;">
+        ${esc(p.name)} ━━▶ 🏦 銀行へ <strong>${fmt(ins.price, ed)}</strong> を支払って加入します。
+      </p>
+      <div class="modal-foot">
+        <button class="btn-ghost" onclick="setInsuranceRaw('${p.id}','${ins.id}','active')">無料（イベント用）</button>
+        <button class="btn-primary" onclick="buyInsurance('${p.id}','${ins.id}')">${fmt(ins.price, ed)} 払って加入</button>
+      </div>
+    `);
+    return;
   }
 
-  function pushHistory() {
-    const snapshot = JSON.stringify({ players: state.players, logs: state.logs });
-    state.history.push(snapshot);
-    if (state.history.length > 20) state.history.shift();
-  }
-
-  function undo() {
-    if (!state.history.length) return;
-    const prev = JSON.parse(state.history.pop());
-    state.players = prev.players;
-    state.logs = prev.logs;
-    saveState();
-  }
-
-  function addLog(text) {
-    const now = new Date();
-    const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-    state.logs.unshift({ time, text });
-    if (state.logs.length > 50) state.logs.pop();
-  }
-
-  function fmt(num) {
-    const abs = Math.abs(num).toLocaleString('ja-JP');
-    const sign = num < 0 ? '-' : '';
-    return state.unit === '$' ? `${sign}$${abs}` : `${sign}${abs}円`;
-  }
-
-  function esc(str) {
-    return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-  }
-
-  function render() {
-    const grid = document.getElementById('playerGrid');
-    grid.innerHTML = state.players.map(p => `
-      <div class="card" style="border-top-color: ${esc(p.color)}">
-        <div class="card-header">
-          <div>
-            <div class="player-name">${esc(p.name)}</div>
-            <div class="job-badge">💼 ${esc(p.job)}（給料 ${fmt(p.salary)}）</div>
-          </div>
-          <button class="btn-sm" onclick="openPlayerModal('${p.id}')">編集</button>
-        </div>
-
-        <div class="money-display ${p.money < 0 ? 'money-negative' : ''}">
-          ${fmt(p.money)}
-        </div>
-
-        <div class="status-row">
-          <div class="insurances">
-            <button class="ins-btn ${p.insurances.car ? 'active' : ''}" onclick="toggleInsurance('${p.id}','car')">🚗 自動車</button>
-            <button class="ins-btn ${p.insurances.life ? 'active' : ''}" onclick="toggleInsurance('${p.id}','life')">❤ 生命</button>
-            <button class="ins-btn ${p.insurances.fire ? 'active' : ''}" onclick="toggleInsurance('${p.id}','fire')">🔥 火災</button>
-          </div>
-          <div class="stocks-ctrl">
-            <span>株</span>
-            <button onclick="changeStock('${p.id}', -1)">−</button>
-            <strong>${p.stocks}</strong>
-            <button onclick="changeStock('${p.id}', 1)">＋</button>
-          </div>
-        </div>
-
-        <div class="card-actions">
-          <button class="btn-primary" onclick="openBankModal('${p.id}')">🏦 入出金・送金</button>
-          <button class="btn-success" onclick="paySalary('${p.id}')">💰 給料日</button>
+  if (cur === 'active') {
+    openModal(`
+      <div class="modal-head">
+        <h2>${esc(ins.icon)} ${esc(ins.name)} の使用・満期</h2>
+        <button class="close-x" onclick="closeModal()">✕</button>
+      </div>
+      <p class="hint" style="margin-bottom:10px;">銀行へ返却します。保険金・満期金がある場合は金額を入力してください（支払い免除のみなら 0）。</p>
+      <div class="form-group">
+        <label>銀行からもらう金額（🏦 ━━▶ ${esc(p.name)}）</label>
+        <input type="number" id="insOutAmt" inputmode="numeric" value="0" min="0" step="1000">
+        <div class="guide-pills">
+          <button onclick="document.getElementById('insOutAmt').value=0">$0（免除で使用）</button>
+          ${ins.maturity > 0 ? `<button onclick="document.getElementById('insOutAmt').value=${ins.maturity}">満期 ${fmt(ins.maturity, ed)}</button>` : ''}
+          <button onclick="document.getElementById('insOutAmt').value=20000">$20,000</button>
+          <button onclick="document.getElementById('insOutAmt').value=50000">$50,000</button>
         </div>
       </div>
-    `).join('');
-
-    document.getElementById('undoBtn').disabled = state.history.length === 0;
-    document.getElementById('unitSelect').value = state.unit;
+      <div class="modal-foot">
+        <button class="btn-ghost" onclick="setInsuranceRaw('${p.id}','${ins.id}','none')">未加入に戻す</button>
+        <button class="btn-success" onclick="finishInsurance('${p.id}','${ins.id}')">銀行へ戻す</button>
+      </div>
+    `);
+    return;
   }
 
-  // 保険トグル
-  function toggleInsurance(id, type) {
+  // used状態（誤操作リセット用）
+  openModal(`
+    <div class="modal-head">
+      <h2>${esc(ins.icon)} ${esc(ins.name)}（使用/満期済）</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    <p class="hint">この保険はゲーム中1回使用済みです。誤操作の場合のみ状態を戻せます。</p>
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="closeModal()">閉じる</button>
+      <button class="btn-warning" onclick="setInsuranceRaw('${p.id}','${ins.id}','none')">未加入に戻す</button>
+    </div>
+  `);
+}
+
+function buyInsurance(playerId, insId) {
+  const ed = getEdition();
+  const ins = ed.insurances.find(x => x.id === insId);
+  closeModal();
+  requestPayment(playerId, ins.price, `${ins.name} 加入`, () => {
+    const p = state.players.find(x => x.id === playerId);
+    p.insurances[insId] = 'active';
+  }, 'bank');
+}
+
+function finishInsurance(playerId, insId) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  const ins = ed.insurances.find(x => x.id === insId);
+  const amt = Math.max(0, parseInt(document.getElementById('insOutAmt').value, 10) || 0);
+  pushHistory();
+  p.insurances[insId] = 'used';
+  if (amt > 0) {
+    p.money += amt;
+    addLog('🏦 銀行', p.name, fmt(amt, ed), `${ins.name} 満期/保険金`);
+    closeModal();
+    saveState();
+    showFlowAnimation('bank', p.id, amt, `${ins.name} 保険金`);
+  } else {
+    addLog(p.name, '🏦 銀行', ins.name, '使用・返却');
+    closeModal();
+    saveState();
+  }
+}
+
+function setInsuranceRaw(playerId, insId, status) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  const ins = ed.insurances.find(x => x.id === insId);
+  pushHistory();
+  p.insurances[insId] = status;
+  addLog(p.name, ins.name, status === 'active' ? '無料加入' : '未加入へ変更', '');
+  closeModal();
+  saveState();
+}
+
+/* =========================================================
+   株券（購入 / まとめて売却・金額入力 / 配当）
+========================================================= */
+function openStockBuyModal(playerId) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  const used = state.players.reduce((s, x) => s + x.stocks, 0);
+  const rem = Math.max(0, ed.stockMax - used);
+
+  openModal(`
+    <div class="modal-head">
+      <h2>📈 株券を増やす（残り ${rem}枚）</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    <p class="hint">1枚 ${fmt(ed.stockPrice, ed)}（${esc(p.name)} ━━▶ 🏦 銀行）</p>
+    <div class="row-2" style="margin:12px 0;">
+      <button class="btn-primary" style="padding:12px;" onclick="buyStock('${p.id}', 1, true)">1枚購入 (${fmt(ed.stockPrice, ed)})</button>
+      <button class="btn-primary" style="padding:12px;" onclick="buyStock('${p.id}', 2, true)">2枚購入 (${fmt(ed.stockPrice * 2, ed)})</button>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-ghost" style="flex:1;padding:10px;" onclick="buyStock('${p.id}', 1, false)">＋1枚（無料でもらう）</button>
+      <button class="btn-warning" style="flex:1;padding:10px;" onclick="openDividendModal('${p.id}')">株配当・チャレンジ</button>
+    </div>
+  `);
+}
+
+function buyStock(playerId, qty, pay) {
+  const ed = getEdition();
+  const used = state.players.reduce((s, x) => s + x.stocks, 0);
+  if (used + qty > ed.stockMax && !confirm(`株の在庫（${ed.stockMax}枚）を超えますが追加しますか？`)) return;
+
+  if (!pay) {
+    const p = state.players.find(x => x.id === playerId);
     pushHistory();
-    const p = state.players.find(x => x.id === id);
-    p.insurances[type] = !p.insurances[type];
-    const names = { car: '自動車保険', life: '生命保険', fire: '火災保険' };
-    addLog(`${p.name}: ${names[type]}を${p.insurances[type] ? '加入' : '解約'}`);
+    p.stocks += qty;
+    addLog('🏦 銀行', p.name, `株 +${qty}枚`, '無料獲得');
+    closeModal();
+    saveState();
+    return;
+  }
+
+  closeModal();
+  requestPayment(playerId, ed.stockPrice * qty, `株券 ${qty}枚購入`, () => {
+    const p = state.players.find(x => x.id === playerId);
+    p.stocks += qty;
+  }, 'bank');
+}
+
+function openStockSellModal(playerId) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  if (p.stocks <= 0) return;
+
+  openModal(`
+    <div class="modal-head">
+      <h2>📈 株券を減らす・売却（所持 ${p.stocks}枚）</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <label>減らす枚数</label>
+      <div style="display:flex;gap:6px;">
+        <input type="number" id="sellQty" inputmode="numeric" value="1" min="1" max="${p.stocks}" oninput="updateSellTotal()">
+        <button class="btn-warning" style="white-space:nowrap;padding:0 12px;" onclick="document.getElementById('sellQty').value=${p.stocks};updateSellTotal();">まとめて全部 (${p.stocks}枚)</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>1枚あたりの受取金額（0なら没収・喪失）</label>
+      <input type="number" id="sellUnit" inputmode="numeric" value="${ed.stockPrice}" min="0" step="1000" oninput="updateSellTotal()">
+      <div class="guide-pills">
+        <button onclick="document.getElementById('sellUnit').value=0;updateSellTotal();">$0（喪失）</button>
+        <button onclick="document.getElementById('sellUnit').value=${ed.stockPrice};updateSellTotal();">${fmt(ed.stockPrice, ed)}</button>
+        <button onclick="document.getElementById('sellUnit').value=${ed.stockEndValue};updateSellTotal();">${fmt(ed.stockEndValue, ed)}</button>
+        <button onclick="document.getElementById('sellUnit').value=${ed.stockChallengeRate};updateSellTotal();">${fmt(ed.stockChallengeRate, ed)}</button>
+      </div>
+    </div>
+    <div class="edit-row" style="text-align:center;">
+      <div class="hint" style="margin:0;">🏦 銀行 ━━▶ ${esc(p.name)}</div>
+      <strong id="sellTotalLabel" style="font-size:1.3rem;color:var(--success);">${fmt(ed.stockPrice, ed)}</strong>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="closeModal()">キャンセル</button>
+      <button class="btn-success" onclick="execStockSell('${p.id}')">確定する</button>
+    </div>
+  `);
+}
+
+function updateSellTotal() {
+  const ed = getEdition();
+  const q = Math.max(1, parseInt(document.getElementById('sellQty').value, 10) || 1);
+  const u = Math.max(0, parseInt(document.getElementById('sellUnit').value, 10) || 0);
+  document.getElementById('sellTotalLabel').textContent = fmt(q * u, ed);
+}
+
+function execStockSell(playerId) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  const qty = Math.min(p.stocks, Math.max(1, parseInt(document.getElementById('sellQty').value, 10) || 1));
+  const unit = Math.max(0, parseInt(document.getElementById('sellUnit').value, 10) || 0);
+  const total = qty * unit;
+
+  pushHistory();
+  p.stocks -= qty;
+  if (total > 0) {
+    p.money += total;
+    addLog('🏦 銀行', p.name, fmt(total, ed), `株 ${qty}枚売却`);
+    closeModal();
+    saveState();
+    showFlowAnimation('bank', p.id, total, `株 ${qty}枚売却`);
+  } else {
+    addLog(p.name, '🏦 銀行', `株 -${qty}枚`, '喪失・返却');
+    closeModal();
     saveState();
   }
+}
 
-  // 株増減
-  function changeStock(id, delta) {
-    const p = state.players.find(x => x.id === id);
-    if (p.stocks + delta < 0) return;
-    pushHistory();
-    p.stocks += delta;
-    addLog(`${p.name}: 株を${delta > 0 ? '+1' : '-1'}枚（計${p.stocks}枚）`);
-    saveState();
-  }
+function openDividendModal(focusPlayerId = null) {
+  const ed = getEdition();
+  const p = focusPlayerId ? state.players.find(x => x.id === focusPlayerId) : null;
+  openModal(`
+    <div class="modal-head">
+      <h2>📈 株配当・株チャレンジ</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    ${p && p.stocks > 0 ? `
+      <div class="edit-row" style="border-color:var(--warning);margin-bottom:12px;">
+        <strong>🎯 ${esc(p.name)} の株チャレンジ成功</strong>
+        <div class="hint">${p.stocks}枚 × ${fmt(ed.stockChallengeRate, ed)} = ${fmt(p.stocks * ed.stockChallengeRate, ed)}</div>
+        <button class="btn-warning" style="padding:10px;" onclick="paySingleDividend('${p.id}', ${ed.stockChallengeRate})">🏦 銀行 ━━▶ ${esc(p.name)} に支給</button>
+      </div>` : ''}
+    <div class="form-group">
+      <label>全プレイヤーへ 1株あたりの配当を支給</label>
+      <input type="number" id="divRate" inputmode="numeric" value="10000" step="1000" min="0">
+      <div class="guide-pills">
+        <button onclick="document.getElementById('divRate').value=5000">$5,000</button>
+        <button onclick="document.getElementById('divRate').value=10000">$10,000</button>
+        <button onclick="document.getElementById('divRate').value=30000">$30,000</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="closeModal()">閉じる</button>
+      <button class="btn-primary" onclick="payAllDividend()">全員へ一括支給</button>
+    </div>
+  `);
+}
 
-  // 個別給料支給
-  function paySalary(id) {
-    pushHistory();
-    const p = state.players.find(x => x.id === id);
-    p.money += p.salary;
-    addLog(`${p.name}: 給料日（${p.job}）+${fmt(p.salary)}`);
-    saveState();
-  }
+function paySingleDividend(playerId, rate) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  const amt = p.stocks * rate;
+  if (amt <= 0) return;
+  pushHistory();
+  p.money += amt;
+  addLog('🏦 銀行', p.name, fmt(amt, ed), `株チャレンジ（${p.stocks}枚）`);
+  closeModal();
+  saveState();
+  showFlowAnimation('bank', p.id, amt, `株チャレンジ（${p.stocks}枚）`);
+}
 
-  // 全員給料支給
-  function payAllSalaries() {
-    pushHistory();
-    state.players.forEach(p => { p.money += p.salary; });
-    addLog(`全員に給料を支給`);
-    closeModal('settingsModal');
-    saveState();
-  }
+function payAllDividend() {
+  const ed = getEdition();
+  const rate = Math.max(0, parseInt(document.getElementById('divRate').value, 10) || 0);
+  if (rate <= 0) return;
+  const targets = state.players.filter(p => p.stocks > 0);
+  if (!targets.length) { alert('株を持っているプレイヤーがいません'); return; }
 
-  // 銀行取引モーダル
-  function openBankModal(id) {
-    currentTxPlayerId = id;
-    const p = state.players.find(x => x.id === id);
-    document.getElementById('bankModalTitle').textContent = `🏦 ${p.name} の取引`;
-    document.getElementById('txAmount').value = '';
-    document.getElementById('txMemo').value = '';
-
-    const targetSelect = document.getElementById('txTarget');
-    targetSelect.innerHTML = state.players
-      .filter(x => x.id !== id)
-      .map(x => `<option value="${x.id}">${esc(x.name)}</option>`)
-      .join('');
-
-    setTxMode('in');
-    document.getElementById('bankModal').classList.add('open');
-  }
-
-  function setTxMode(mode) {
-    currentTxMode = mode;
-    document.getElementById('tabIn').className = 'tab-btn' + (mode === 'in' ? ' active-in' : '');
-    document.getElementById('tabOut').className = 'tab-btn' + (mode === 'out' ? ' active-out' : '');
-    document.getElementById('tabSend').className = 'tab-btn' + (mode === 'send' ? ' active-send' : '');
-    document.getElementById('targetGroup').style.display = mode === 'send' ? 'block' : 'none';
-  }
-
-  function addAmount(val) {
-    const input = document.getElementById('txAmount');
-    input.value = (parseInt(input.value, 10) || 0) + val;
-  }
-
-  function executeTx() {
-    const amount = parseInt(document.getElementById('txAmount').value, 10);
-    if (!amount || amount <= 0) return;
-
-    const memo = document.getElementById('txMemo').value.trim();
-    const memoStr = memo ? ` [${memo}]` : '';
-    const p = state.players.find(x => x.id === currentTxPlayerId);
-
-    pushHistory();
-    if (currentTxMode === 'in') {
-      p.money += amount;
-      addLog(`${p.name}: 銀行から +${fmt(amount)}${memoStr}`);
-    } else if (currentTxMode === 'out') {
-      p.money -= amount;
-      addLog(`${p.name}: 銀行へ -${fmt(amount)}${memoStr}`);
-    } else if (currentTxMode === 'send') {
-      const targetId = document.getElementById('txTarget').value;
-      const target = state.players.find(x => x.id === targetId);
-      if (!target) return;
-      p.money -= amount;
-      target.money += amount;
-      addLog(`${p.name} → ${target.name}: ${fmt(amount)}送金${memoStr}`);
-    }
-
-    closeModal('bankModal');
-    saveState();
-  }
-
-  // プレイヤー追加・編集
-  function openPlayerModal(id = null) {
-    const isEdit = Boolean(id);
-    document.getElementById('playerModalTitle').textContent = isEdit ? 'プレイヤー編集' : 'プレイヤー追加';
-    document.getElementById('editPlayerId').value = id || '';
-    document.getElementById('deletePlayerBtn').style.display = isEdit ? 'block' : 'none';
-    document.getElementById('jobPreset').value = '';
-
-    if (isEdit) {
-      const p = state.players.find(x => x.id === id);
-      document.getElementById('pName').value = p.name;
-      document.getElementById('pColor').value = p.color;
-      document.getElementById('pJob').value = p.job;
-      document.getElementById('pSalary').value = p.salary;
-    } else {
-      document.getElementById('pName').value = `プレイヤー${state.players.length + 1}`;
-      document.getElementById('pColor').selectedIndex = state.players.length % 6;
-      document.getElementById('pJob').value = 'フリーター';
-      document.getElementById('pSalary').value = 10000;
-    }
-    document.getElementById('playerModal').classList.add('open');
-  }
-
-  function applyJobPreset() {
-    const val = document.getElementById('jobPreset').value;
-    if (!val) return;
-    const [job, salary] = val.split(',');
-    document.getElementById('pJob').value = job;
-    document.getElementById('pSalary').value = salary;
-  }
-
-  function savePlayer() {
-    const id = document.getElementById('editPlayerId').value;
-    const name = document.getElementById('pName').value.trim() || '名無し';
-    const color = document.getElementById('pColor').value;
-    const job = document.getElementById('pJob').value.trim() || '無職';
-    const salary = parseInt(document.getElementById('pSalary').value, 10) || 0;
-
-    pushHistory();
-    if (id) {
-      const p = state.players.find(x => x.id === id);
-      Object.assign(p, { name, color, job, salary });
-      addLog(`${name}: 情報を更新（${job} / 給料${fmt(salary)}）`);
-    } else {
-      state.players.push({
-        id: 'p_' + Date.now(),
-        name, color, money: DEFAULT_MONEY, job, salary, stocks: 0,
-        insurances: { car: false, life: false, fire: false }
-      });
-      addLog(`${name}が参加（初期資金 ${fmt(DEFAULT_MONEY)}）`);
-    }
-    closeModal('playerModal');
-    saveState();
-  }
-
-  function deletePlayer() {
-    const id = document.getElementById('editPlayerId').value;
-    const p = state.players.find(x => x.id === id);
-    if (!confirm(`${p.name} を削除しますか？`)) return;
-    pushHistory();
-    state.players = state.players.filter(x => x.id !== id);
-    addLog(`${p.name}を削除`);
-    closeModal('playerModal');
-    saveState();
-  }
-
-  // 株配当
-  function openDividendModal() {
-    document.getElementById('dividendModal').classList.add('open');
-  }
-
-  function executeDividend() {
-    const perStock = parseInt(document.getElementById('divAmount').value, 10);
-    if (!perStock || perStock <= 0) return;
-
-    pushHistory();
-    let count = 0;
-    state.players.forEach(p => {
-      if (p.stocks > 0) {
-        const total = p.stocks * perStock;
-        p.money += total;
-        addLog(`${p.name}: 株配当（${p.stocks}枚）+${fmt(total)}`);
-        count++;
-      }
-    });
-    if (count === 0) state.history.pop();
-    closeModal('dividendModal');
-    saveState();
-  }
-
-  // 履歴・設定
-  function openLogModal() {
-    const list = document.getElementById('logList');
-    list.innerHTML = state.logs.length
-      ? state.logs.map(l => `<li><span class="log-time">${l.time}</span><span>${esc(l.text)}</span></li>`).join('')
-      : '<li style="color:var(--text-muted)">履歴はまだありません</li>';
-    document.getElementById('logModal').classList.add('open');
-  }
-
-  function openSettingsModal() {
-    document.getElementById('settingsModal').classList.add('open');
-  }
-
-  function changeUnit() {
-    state.unit = document.getElementById('unitSelect').value;
-    saveState();
-  }
-
-  function resetGame() {
-    if (!confirm('全員の所持金・職業・履歴を初期化しますか？')) return;
-    state = createInitialState();
-    saveState();
-    closeModal('settingsModal');
-  }
-
-  function closeModal(id) {
-    document.getElementById(id).classList.remove('open');
-  }
-
-  // モーダル外タップで閉じる
-  document.querySelectorAll('.modal-backdrop').forEach(el => {
-    el.addEventListener('click', e => {
-      if (e.target === el) el.classList.remove('open');
-    });
+  pushHistory();
+  let total = 0;
+  targets.forEach(p => {
+    const amt = p.stocks * rate;
+    p.money += amt;
+    total += amt;
+    addLog('🏦 銀行', p.name, fmt(amt, ed), `株配当（${p.stocks}枚×${fmt(rate, ed)}）`);
   });
+  closeModal();
+  saveState();
+  showFlowAnimation('bank', 'all', total, `株配当（1株 ${fmt(rate, ed)}）`);
+}
 
-  // Service Worker登録
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
+/* =========================================================
+   約束手形（借入・通常返済・決算日返済）
+========================================================= */
+function openNoteModal(playerId) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+
+  openModal(`
+    <div class="modal-head">
+      <h2>📄 約束手形（現在 ${p.notes}枚）</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="edit-row">
+      <strong>借りる（🏦 銀行 ━━▶ ${esc(p.name)}）</strong>
+      <div class="row-2" style="margin-top:4px;">
+        <button class="btn-danger" style="padding:10px;" onclick="borrowNotes('${p.id}', 1)">＋1枚 (${fmt(ed.noteBorrow, ed)})</button>
+        <button class="btn-danger" style="padding:10px;" onclick="borrowNotes('${p.id}', 2)">＋2枚 (${fmt(ed.noteBorrow * 2, ed)})</button>
+      </div>
+    </div>
+    ${p.notes > 0 ? `
+    <div class="edit-row">
+      <strong>返す（${esc(p.name)} ━━▶ 🏦 銀行）</strong>
+      <div class="hint">自分の番の返済：${fmt(ed.noteRepayNormal, ed)}/枚 ／ 決算日の返済：${fmt(ed.noteRepaySettle, ed)}/枚</div>
+      <div class="row-2" style="margin-top:6px;">
+        <button class="btn-success" style="padding:10px;" onclick="repayNotes('${p.id}', 1, ${ed.noteRepayNormal}, '通常返済')">1枚返す (${fmt(ed.noteRepayNormal, ed)})</button>
+        <button class="btn-success" style="padding:10px;" onclick="repayNotes('${p.id}', ${p.notes}, ${ed.noteRepayNormal}, '一括返済')">全部返す (${fmt(ed.noteRepayNormal * p.notes, ed)})</button>
+      </div>
+      <button class="btn-warning" style="padding:10px;margin-top:4px;" onclick="repayNotes('${p.id}', ${p.notes}, ${ed.noteRepaySettle}, '決算日返済')">決算日として全部返す (${fmt(ed.noteRepaySettle * p.notes, ed)})</button>
+    </div>` : ''}
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="closeModal()">閉じる</button>
+    </div>
+  `);
+}
+
+function borrowNotes(playerId, qty) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  const amt = ed.noteBorrow * qty;
+  pushHistory();
+  p.notes += qty;
+  p.money += amt;
+  addLog('🏦 銀行', p.name, fmt(amt, ed), `約束手形 ×${qty} 借入`);
+  closeModal();
+  saveState();
+  showFlowAnimation('bank', p.id, amt, `約束手形 ×${qty}`);
+}
+
+function repayNotes(playerId, qty, unitCost, label) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  const q = Math.min(p.notes, qty);
+  const total = q * unitCost;
+  if (p.money < total) {
+    alert(`手持ち現金が足りません（必要: ${fmt(total, ed)} / 手持ち: ${fmt(p.money, ed)}）`);
+    return;
+  }
+  pushHistory();
+  p.notes -= q;
+  p.money -= total;
+  addLog(p.name, '🏦 銀行', fmt(total, ed), `約束手形 ×${q} ${label}`);
+  closeModal();
+  saveState();
+  showFlowAnimation(p.id, 'bank', total, `手形 ×${q} ${label}`);
+}
+
+/* =========================================================
+   家（購入・無料獲得・横取り・2倍売却・喪失）
+========================================================= */
+function openHouseModal(playerId) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+
+  const curHtml = p.house ? `
+    <div class="edit-row" style="border-color:var(--success);margin-bottom:12px;">
+      <strong>🏠 現在の家：${esc(p.house.name)}</strong>
+      <div class="hint">購入額 ${fmt(p.house.price, ed)} ／ 売却・ゴール精算額（${ed.houseMultiplier}倍） ${fmt(p.house.price * ed.houseMultiplier, ed)}</div>
+      <div class="row-2" style="margin-top:6px;">
+        <button class="btn-success" style="padding:10px;" onclick="sellHouse('${p.id}', true)">売る (+${fmt(p.house.price * ed.houseMultiplier, ed)})</button>
+        <button class="btn-danger" style="padding:10px;" onclick="sellHouse('${p.id}', false)">家を失う ($0)</button>
+      </div>
+    </div>` : '';
+
+  const listHtml = ed.houses.map(h => {
+    const owners = state.players.filter(x => x.house && x.house.houseId === h.id);
+    const rem = Math.max(0, h.limit - owners.length);
+    const isMine = p.house && p.house.houseId === h.id;
+    const ownerNames = owners.map(o => o.name).join(', ');
+    return `
+      <div class="edit-row">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>${esc(h.name)}</strong>
+          <span class="tag ${rem > 0 ? 'good' : 'danger'}">${rem > 0 ? `残 ${rem}/${h.limit}` : `満員 (${esc(ownerNames)})`}</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+          ${rem > 0 && !isMine ? `
+            <button class="btn-primary" style="flex:1;padding:8px;font-size:0.82rem;" onclick="acquireHouse('${p.id}','${h.id}','buy')">購入 (${fmt(h.price, ed)})</button>
+            <button class="icon-btn" style="padding:8px;font-size:0.78rem;" onclick="acquireHouse('${p.id}','${h.id}','free')">無料獲得</button>
+          ` : ''}
+          ${owners.filter(o => o.id !== p.id).map(o => `
+            <button class="btn-warning" style="padding:8px;font-size:0.78rem;" onclick="stealHouse('${p.id}','${o.id}')">${esc(o.name)} から横取り</button>
+          `).join('')}
+        </div>
+      </div>`;
+  }).join('');
+
+  openModal(`
+    <div class="modal-head">
+      <h2>🏠 マイホーム管理</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    ${curHtml}
+    ${listHtml}
+  `);
+}
+
+function acquireHouse(playerId, houseId, mode) {
+  const ed = getEdition();
+  const h = ed.houses.find(x => x.id === houseId);
+  if (!h) return;
+
+  if (mode === 'free') {
+    const p = state.players.find(x => x.id === playerId);
+    pushHistory();
+    p.house = { houseId: h.id, name: h.name, price: h.price };
+    addLog('🏠 場', p.name, h.name, '無料獲得');
+    closeModal();
+    saveState();
+    return;
   }
 
-  render();
+  closeModal();
+  requestPayment(playerId, h.price, `${h.name} 購入`, () => {
+    const p = state.players.find(x => x.id === playerId);
+    p.house = { houseId: h.id, name: h.name, price: h.price };
+  }, 'bank');
+}
+
+function stealHouse(playerId, victimId) {
+  const p = state.players.find(x => x.id === playerId);
+  const v = state.players.find(x => x.id === victimId);
+  if (!v || !v.house) return;
+  pushHistory();
+  p.house = deepClone(v.house);
+  v.house = null;
+  addLog(v.name, p.name, p.house.name, '家チャンス横取り');
+  closeModal();
+  saveState();
+}
+
+function sellHouse(playerId, withMoney) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  if (!p.house) return;
+  const val = p.house.price * ed.houseMultiplier;
+  const hName = p.house.name;
+
+  pushHistory();
+  p.house = null;
+  if (withMoney) {
+    p.money += val;
+    addLog('🏦 銀行', p.name, fmt(val, ed), `${hName} 売却`);
+    closeModal();
+    saveState();
+    showFlowAnimation('bank', p.id, val, `${hName} 売却`);
+  } else {
+    addLog(p.name, '🏠 場', hName, '家を失う');
+    closeModal();
+    saveState();
+  }
+}
+
+/* =========================================================
+   お宝カード（一覧取得・在庫表示・売却・譲渡）
+========================================================= */
+function findTreasureOwner(tId) {
+  return state.players.find(p => p.treasures.some(t => t.id === tId));
+}
+
+function openTreasureModal(playerId) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  const others = state.players.filter(x => x.id !== playerId);
+
+  const ownedHtml = p.treasures.length ? `
+    <div class="section-label"><span>所持中のお宝</span></div>
+    <div class="pick-list" style="margin-bottom:12px;">
+      ${p.treasures.map((t, idx) => `
+        <div class="edit-row">
+          <div style="display:flex;justify-content:space-between;">
+            <strong>💎 ${esc(t.name)}</strong>
+            <strong>${fmt(t.value, ed)}</strong>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-success" style="padding:6px 10px;font-size:0.78rem;" onclick="sellTreasure('${p.id}', ${idx}, true)">売る (+${fmt(t.value, ed)})</button>
+            <button class="btn-ghost" style="padding:6px 10px;font-size:0.78rem;" onclick="sellTreasure('${p.id}', ${idx}, false)">手放す</button>
+            ${others.map(o => `<button class="icon-btn" style="padding:6px 8px;font-size:0.74rem;" onclick="transferTreasure('${p.id}','${o.id}',${idx})">→ ${esc(o.name)}</button>`).join('')}
+          </div>
+        </div>`).join('')}
+    </div>` : '';
+
+  const catalogHtml = ed.treasures.map(t => {
+    const owner = findTreasureOwner(t.id);
+    if (owner && owner.id === p.id) return '';
+    return `
+      <button class="pick-item ${owner ? 'owned' : ''}" onclick="getTreasure('${p.id}','${t.id}')">
+        <div>
+          <strong>${esc(t.name)}</strong>
+          <div class="sub">${fmt(t.value, ed)}</div>
+        </div>
+        <span class="tag ${owner ? 'danger' : 'good'}">${owner ? `${esc(owner.name)} 所持（奪う）` : '＋ 獲得'}</span>
+      </button>`;
+  }).join('');
+
+  openModal(`
+    <div class="modal-head">
+      <h2>💎 ${esc(p.name)} のお宝</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    ${ownedHtml}
+    <div class="section-label"><span>場のお宝カード（タップで獲得）</span></div>
+    <div class="pick-list">${catalogHtml}</div>
+  `);
+}
+
+function getTreasure(playerId, tId) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  const t = ed.treasures.find(x => x.id === tId);
+  if (!t) return;
+
+  const owner = findTreasureOwner(tId);
+  if (owner && !confirm(`${owner.name} が持っている「${t.name}」を移しますか？`)) return;
+
+  pushHistory();
+  if (owner) {
+    owner.treasures = owner.treasures.filter(x => x.id !== tId);
+    addLog(owner.name, p.name, `💎 ${t.name}`, 'お宝移動');
+  } else {
+    addLog('💎 場', p.name, t.name, 'お宝獲得');
+  }
+  p.treasures.push({ id: t.id, name: t.name, value: t.value });
+  openTreasureModal(playerId);
+  saveState();
+}
+
+function sellTreasure(playerId, idx, withMoney) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  const t = p.treasures[idx];
+  if (!t) return;
+
+  pushHistory();
+  p.treasures.splice(idx, 1);
+  if (withMoney) {
+    p.money += t.value;
+    addLog('🏦 銀行', p.name, fmt(t.value, ed), `お宝売却（${t.name}）`);
+    closeModal();
+    saveState();
+    showFlowAnimation('bank', p.id, t.value, `${t.name} 売却`);
+  } else {
+    addLog(p.name, '💎 場', t.name, 'お宝返却');
+    openTreasureModal(playerId);
+    saveState();
+  }
+}
+
+function transferTreasure(fromId, toId, idx) {
+  const f = state.players.find(x => x.id === fromId);
+  const t = state.players.find(x => x.id === toId);
+  const item = f.treasures[idx];
+  if (!item || !t) return;
+  pushHistory();
+  f.treasures.splice(idx, 1);
+  t.treasures.push(item);
+  addLog(f.name, t.name, `💎 ${item.name}`, 'お宝譲渡');
+  openTreasureModal(fromId);
+  saveState();
+}
+
+/* =========================================================
+   同乗者・状態（ゴール・開拓地）・決算日
+========================================================= */
+function changePassenger(playerId, delta) {
+  const p = state.players.find(x => x.id === playerId);
+  if (p.passengers + delta < 0) return;
+  pushHistory();
+  p.passengers += delta;
+  saveState();
+}
+
+function openStatusModal(playerId) {
+  const p = state.players.find(x => x.id === playerId);
+  const nextGoalRank = state.players.filter(x => x.status === 'goal').length + 1;
+
+  openModal(`
+    <div class="modal-head">
+      <h2>🏁 ${esc(p.name)} の進行状態</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    <p class="hint" style="margin-bottom:12px;">※ゴール着順賞金は「銀行からもらう」から手動で支払います。</p>
+    <div class="pick-list">
+      <button class="pick-item" onclick="setPlayerStatus('${p.id}','playing')">
+        <div><strong>🚗 プレイ中</strong><div class="sub">通常の手番画面</div></div>
+        ${p.status === 'playing' ? '<span class="tag good">現在</span>' : ''}
+      </button>
+      <button class="pick-item" onclick="setPlayerStatus('${p.id}','goal', ${p.goalOrder || nextGoalRank})">
+        <div><strong>🏆 億万長者の土地（${p.goalOrder || nextGoalRank}着ゴール）</strong><div class="sub">毎ターン ルーレット特典あり</div></div>
+        ${p.status === 'goal' ? '<span class="tag good">現在</span>' : ''}
+      </button>
+      <button class="pick-item" onclick="setPlayerStatus('${p.id}','frontier')">
+        <div><strong>🏕 開拓地</strong><div class="sub">毎ターン 援助金ルーレット</div></div>
+        ${p.status === 'frontier' ? '<span class="tag good">現在</span>' : ''}
+      </button>
+    </div>
+  `);
+}
+
+function setPlayerStatus(playerId, status, goalOrder = null) {
+  const p = state.players.find(x => x.id === playerId);
+  pushHistory();
+  p.status = status;
+  p.goalOrder = status === 'goal' ? goalOrder : null;
+  addLog(p.name, '🏁 状態', status === 'goal' ? `${goalOrder}着ゴール` : status === 'frontier' ? '開拓地へ' : 'プレイ中へ戻す');
+  closeModal();
+  saveState();
+}
+
+function openSettlementModal(playerId) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  const pBonus = p.passengers * ed.passengerBonus;
+  const noteCost = p.notes * ed.noteRepaySettle;
+
+  openModal(`
+    <div class="modal-head">
+      <h2>📋 ${esc(p.name)} の決算日</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="edit-row">
+      <strong>1. 同乗者ボーナス（${p.passengers}人 × ${fmt(ed.passengerBonus, ed)}）</strong>
+      <button class="btn-success" style="padding:10px;" onclick="claimPassengerBonus('${p.id}')" ${p.passengers <= 0 ? 'disabled' : ''}>
+        🏦 銀行 ━━▶ +${fmt(pBonus, ed)} をもらう
+      </button>
+    </div>
+    <div class="edit-row">
+      <strong>2. 約束手形の返済（${p.notes}枚 × ${fmt(ed.noteRepaySettle, ed)}）</strong>
+      <div class="hint">現在現金：${fmt(p.money, ed)} ／ 必要額：${fmt(noteCost, ed)}</div>
+      <div class="row-2" style="margin-top:4px;">
+        <button class="btn-warning" style="padding:10px;" onclick="repayNotes('${p.id}', ${p.notes}, ${ed.noteRepaySettle}, '決算日返済')" ${p.notes <= 0 ? 'disabled' : ''}>
+          手形を全部返す
+        </button>
+        <button class="icon-btn" style="padding:10px;" onclick="openNoteModal('${p.id}')">1枚ずつ管理</button>
+      </div>
+    </div>
+    <div class="edit-row">
+      <strong>3. 返せない場合の資産売却</strong>
+      <div class="row-2" style="margin-top:4px;">
+        ${ed.hasHouses ? `<button class="icon-btn" style="padding:10px;" onclick="openHouseModal('${p.id}')" ${!p.house ? 'disabled' : ''}>🏠 家を2倍で売る</button>` : ''}
+        <button class="icon-btn" style="padding:10px;" onclick="openTreasureModal('${p.id}')" ${!p.treasures.length ? 'disabled' : ''}>💎 お宝を売る</button>
+      </div>
+    </div>
+    <div class="edit-row" style="border-color:var(--danger);">
+      <strong>4. 人生最大の賭け</strong>
+      <div class="row-2" style="margin-top:4px;">
+        <button class="btn-primary" style="padding:10px;" onclick="winBigBet('${p.id}')">🎉 成功 (+$500,000)</button>
+        <button class="btn-danger" style="padding:10px;" onclick="goBankrupt('${p.id}')">💀 失敗 → 開拓地へ</button>
+      </div>
+      <div class="hint">失敗時は全財産（現金・株・家・お宝・手形）を精算し開拓地へ移ります。</div>
+    </div>
+  `);
+}
+
+function claimPassengerBonus(playerId) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  const amt = p.passengers * ed.passengerBonus;
+  if (amt <= 0) return;
+  pushHistory();
+  p.money += amt;
+  addLog('🏦 銀行', p.name, fmt(amt, ed), `決算日・同乗者${p.passengers}人`);
+  closeModal();
+  saveState();
+  showFlowAnimation('bank', p.id, amt, `同乗者 ${p.passengers}人`);
+}
+
+function winBigBet(playerId) {
+  const ed = getEdition();
+  const p = state.players.find(x => x.id === playerId);
+  pushHistory();
+  p.money += 500000;
+  addLog('🏦 銀行', p.name, fmt(500000, ed), '人生最大の賭け成功！');
+  closeModal();
+  saveState();
+  showFlowAnimation('bank', p.id, 500000, '人生最大の賭け成功！');
+}
+
+function goBankrupt(playerId) {
+  const p = state.players.find(x => x.id === playerId);
+  if (!confirm(`${p.name} の全財産を銀行へ返して「開拓地」へ移動しますか？`)) return;
+  pushHistory();
+  p.money = 0;
+  p.notes = 0;
+  p.stocks = 0;
+  p.house = null;
+  p.treasures = [];
+  p.status = 'frontier';
+  p.goalOrder = null;
+  addLog(p.name, '🏕 開拓地', '全財産返却', '人生最大の賭け失敗');
+  closeModal();
+  saveState();
+}
+
+/* =========================================================
+   最終精算・ランキング
+========================================================= */
+function openFinalScoreModal() {
+  const ed = getEdition();
+  const ranked = state.players.map(p => {
+    const houseVal = p.house ? p.house.price * ed.houseMultiplier : 0;
+    const treasureVal = p.treasures.reduce((s, t) => s + t.value, 0);
+    const stockVal = p.stocks * ed.stockEndValue;
+    const notePenalty = p.notes * ed.noteRepayNormal;
+    const total = p.money + houseVal + treasureVal + stockVal - notePenalty;
+    return { p, houseVal, treasureVal, stockVal, notePenalty, total };
+  }).sort((a, b) => b.total - a.total);
+
+  const medals = ['🥇','🥈','🥉'];
+  openModal(`
+    <div class="modal-head">
+      <h2>🏆 最終精算・ランキング</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    <p class="hint" style="margin-bottom:10px;">
+      家：購入額×${ed.houseMultiplier} ／ お宝：額面合計 ／ 株：${fmt(ed.stockEndValue, ed)}/枚 ／ 残手形：-${fmt(ed.noteRepayNormal, ed)}/枚
+    </p>
+    ${ranked.map((r, i) => `
+      <div class="rank-card" style="border-left:4px solid ${r.p.color};">
+        <div class="rank-top">
+          <span>${medals[i] || `${i + 1}位`} ${esc(r.p.avatar)} ${esc(r.p.name)}</span>
+          <span style="font-size:1.2rem;color:var(--warning);">${fmt(r.total, ed)}</span>
+        </div>
+        <div class="rank-break">
+          <span>現金 ${fmt(r.p.money, ed)}</span>
+          ${ed.hasHouses ? `<span>家 ${fmt(r.houseVal, ed)}</span>` : ''}
+          <span>お宝 ${fmt(r.treasureVal, ed)}</span>
+          <span>株 ${fmt(r.stockVal, ed)}</span>
+          ${r.notePenalty > 0 ? `<span style="color:#fca5a5;">手形 -${fmt(r.notePenalty, ed)}</span>` : ''}
+        </div>
+      </div>`).join('')}
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="closeModal()">閉じる</button>
+      <button class="btn-primary" onclick="applyFinalLiquidation()">全員の現金へ反映</button>
+    </div>
+  `);
+}
+
+function applyFinalLiquidation() {
+  if (!confirm('家・お宝・株・約束手形をすべて現金へ精算確定しますか？（Undoで戻せます）')) return;
+  const ed = getEdition();
+  pushHistory();
+  state.players.forEach(p => {
+    const houseVal = p.house ? p.house.price * ed.houseMultiplier : 0;
+    const treasureVal = p.treasures.reduce((s, t) => s + t.value, 0);
+    const stockVal = p.stocks * ed.stockEndValue;
+    const notePenalty = p.notes * ed.noteRepayNormal;
+    p.money = p.money + houseVal + treasureVal + stockVal - notePenalty;
+    p.house = null;
+    p.treasures = [];
+    p.stocks = 0;
+    p.notes = 0;
+  });
+  addLog('🏦 銀行', '👥 全員', '最終精算完了', '');
+  closeModal();
+  saveState();
+}
+
+/* =========================================================
+   履歴・設定・データ入出力
+========================================================= */
+function openLogModal() {
+  openModal(`
+    <div class="modal-head">
+      <h2>📜 取引履歴</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    ${state.logs.length ? state.logs.map(l => `
+      <div class="log-item">
+        <span class="log-time">${esc(l.time)}</span>
+        <div>
+          <strong>${esc(l.from)} ➔ ${esc(l.to)}</strong>　<span style="color:var(--warning);font-weight:700;">${esc(l.amount)}</span>
+          ${l.memo ? `<div class="hint" style="margin:0;">${esc(l.memo)}</div>` : ''}
+        </div>
+      </div>`).join('') : '<p class="hint">まだ履歴はありません</p>'}
+  `);
+}
+
+function openSettingsModal() {
+  openModal(`
+    <div class="modal-head">
+      <h2>⚙ 設定・メニュー</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="pick-list">
+      <button class="pick-item" onclick="openFinalScoreModal()">
+        <div><strong>🏆 最終精算・ランキングを見る</strong><div class="sub">家・お宝・株・手形を自動集計</div></div><span>▶</span>
+      </button>
+      <button class="pick-item" onclick="openDividendModal()">
+        <div><strong>📈 株配当・株チャレンジ</strong><div class="sub">全プレイヤーへ一括支給</div></div><span>▶</span>
+      </button>
+      <button class="pick-item" onclick="openEditionManager()">
+        <div><strong>📚 版（エディション）の追加・編集</strong><div class="sub">2023年版・ポケット版・カスタム版の管理</div></div><span>▶</span>
+      </button>
+      <label class="pick-item" style="cursor:pointer;">
+        <div><strong>🤝 バトンタッチ画面</strong><div class="sub">次の人へ渡す前にワンクッション表示</div></div>
+        <input type="checkbox" style="width:auto;" ${state.handoffEnabled?'checked':''} onchange="state.handoffEnabled=this.checked;saveState();">
+      </label>
+      <div class="row-2" style="margin-top:6px;">
+        <button class="icon-btn" style="padding:11px;" onclick="exportGameJson()">📤 試合データ保存</button>
+        <button class="icon-btn" style="padding:11px;" onclick="importGameJson()">📥 試合データ読込</button>
+      </div>
+      <button class="btn-danger" style="padding:12px;margin-top:8px;" onclick="resetToSetup()">🗑 ゲームを終了してスタート画面へ</button>
+    </div>
+  `);
+}
+
+function exportGameJson() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `life-bank-save-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function importGameJson() {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'application/json';
+  inp.onchange = () => {
+    const file = inp.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!Array.isArray(parsed.players)) throw new Error();
+        state = parsed;
+        closeModal();
+        saveState();
+      } catch { alert('読み込めないファイルです'); }
+    };
+    reader.readAsText(file);
+  };
+  inp.click();
+}
+
+function resetToSetup() {
+  if (!confirm('現在の進行データを終了して、スタート画面に戻りますか？')) return;
+  if (!confirm('本当によろしいですか？（必要なら先に試合データ保存を行ってください）')) return;
+  state = null;
+  setupDraft = null;
+  closeModal();
+  saveState();
+}
+
+/* =========================================================
+   版（エディション）管理・追加・編集
+========================================================= */
+let edDraft = null;
+let edTab = 'basic';
+
+function openEditionManager() {
+  openModal(`
+    <div class="modal-head">
+      <h2>📚 版（エディション）管理</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    <p class="hint" style="margin-bottom:10px;">新しい版を追加・複製して、紙幣・職業・お宝・家・保険を自由に設定できます。</p>
+    <div class="pick-list" style="margin-bottom:12px;">
+      ${editions.map(e => `
+        <div class="edit-row">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${esc(e.name)}</strong>
+            <span class="tag">${e.builtin ? '内蔵' : 'カスタム'}</span>
+          </div>
+          <div class="hint" style="margin:0;">ルーレット1〜${e.rouletteMax} ／ 職業${e.jobs.length}種 ／ お宝${e.treasures.length}種 ／ 保険${e.insurances.length}種</div>
+          <div style="display:flex;gap:6px;margin-top:4px;">
+            <button class="icon-btn" style="flex:1;" onclick="openEditionEditor('${e.id}')">編集</button>
+            <button class="icon-btn" style="flex:1;" onclick="duplicateEdition('${e.id}')">複製して新規</button>
+            ${!e.builtin ? `<button class="btn-danger" style="padding:7px 10px;font-size:0.78rem;" onclick="deleteEdition('${e.id}')">削除</button>` : ''}
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="row-2">
+      <button class="btn-primary" style="padding:11px;" onclick="createNewEdition()">＋ 空の版を追加</button>
+      <button class="icon-btn" style="padding:11px;" onclick="importEditionJson()">📥 版JSONを読込</button>
+    </div>
+  `);
+}
+
+function createNewEdition() {
+  const base = deepClone(BUILTIN_EDITIONS[0]);
+  base.id = 'ed_' + Date.now();
+  base.name = '新しい版';
+  base.builtin = false;
+  base.houses = [];
+  base.treasures = [];
+  base.jobs = [];
+  edDraft = base;
+  edTab = 'basic';
+  renderEditionEditor();
+}
+
+function duplicateEdition(id) {
+  const src = editions.find(e => e.id === id);
+  if (!src) return;
+  edDraft = deepClone(src);
+  edDraft.id = 'ed_' + Date.now();
+  edDraft.name = src.name + ' (コピー)';
+  edDraft.builtin = false;
+  edTab = 'basic';
+  renderEditionEditor();
+}
+
+function openEditionEditor(id) {
+  const src = editions.find(e => e.id === id);
+  if (!src) return;
+  edDraft = deepClone(src);
+  edTab = 'basic';
+  renderEditionEditor();
+}
+
+function deleteEdition(id) {
+  if (!confirm('このカスタム版を削除しますか？')) return;
+  editions = editions.filter(e => e.id !== id);
+  saveEditions();
+  openEditionManager();
+}
+
+function renderEditionEditor() {
+  const d = edDraft;
+  let body = '';
+
+  if (edTab === 'basic') {
+    body = `
+      <div class="form-group"><label>版の名前</label><input value="${esc(d.name)}" oninput="edDraft.name=this.value"></div>
+      <div class="row-2">
+        <div class="form-group"><label>通貨記号</label><input value="${esc(d.currency)}" oninput="edDraft.currency=this.value"></div>
+        <div class="form-group"><label>ルーレット最大値</label><input type="number" value="${d.rouletteMax}" oninput="edDraft.rouletteMax=+this.value||10"></div>
+      </div>
+      <div class="row-3">
+        <div class="form-group"><label>手形借入</label><input type="number" value="${d.noteBorrow}" oninput="edDraft.noteBorrow=+this.value||20000"></div>
+        <div class="form-group"><label>手形通常返</label><input type="number" value="${d.noteRepayNormal}" oninput="edDraft.noteRepayNormal=+this.value||20000"></div>
+        <div class="form-group"><label>手形決算返</label><input type="number" value="${d.noteRepaySettle}" oninput="edDraft.noteRepaySettle=+this.value||25000"></div>
+      </div>
+      <div class="row-3">
+        <div class="form-group"><label>株購入額</label><input type="number" value="${d.stockPrice}" oninput="edDraft.stockPrice=+this.value||3000"></div>
+        <div class="form-group"><label>株在庫</label><input type="number" value="${d.stockMax}" oninput="edDraft.stockMax=+this.value||10"></div>
+        <div class="form-group"><label>株最終精算</label><input type="number" value="${d.stockEndValue}" oninput="edDraft.stockEndValue=+this.value||10000"></div>
+      </div>
+      <div class="row-2">
+        <div class="form-group"><label>初期資金ガイド</label><input type="number" value="${d.startMoneyGuide}" oninput="edDraft.startMoneyGuide=+this.value||0"></div>
+        <div class="form-group"><label>ゴール特典出目</label><input value="${esc(d.goalBonusTrigger)}" oninput="edDraft.goalBonusTrigger=this.value"></div>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;margin-bottom:8px;">
+        <input type="checkbox" style="width:auto;" ${d.hasHouses?'checked':''} onchange="edDraft.hasHouses=this.checked;renderEditionEditor();">
+        家（マイホーム）機能を使う
+      </label>
+    `;
+  } else if (edTab === 'ins') {
+    body = d.insurances.map((x, i) => `
+      <div class="edit-row">
+        <div class="row-3">
+          <input value="${esc(x.icon)}" placeholder="絵文字" oninput="edDraft.insurances[${i}].icon=this.value">
+          <input value="${esc(x.name)}" placeholder="保険名" oninput="edDraft.insurances[${i}].name=this.value">
+          <button class="btn-danger" onclick="edDraft.insurances.splice(${i},1);renderEditionEditor();">削除</button>
+        </div>
+        <div class="row-2">
+          <input type="number" value="${x.price}" placeholder="加入額" oninput="edDraft.insurances[${i}].price=+this.value||0">
+          <input type="number" value="${x.maturity||0}" placeholder="満期ガイド額" oninput="edDraft.insurances[${i}].maturity=+this.value||0">
+        </div>
+      </div>`).join('') +
+      `<button class="icon-btn" style="width:100%;padding:10px;" onclick="edDraft.insurances.push({id:'ins_'+Date.now(),name:'新しい保険',icon:'🛡',price:5000,maturity:0});renderEditionEditor();">＋ 保険を追加</button>`;
+  } else if (edTab === 'house') {
+    body = d.houses.map((x, i) => `
+      <div class="edit-row">
+        <div class="row-3">
+          <input value="${esc(x.name)}" placeholder="物件名" oninput="edDraft.houses[${i}].name=this.value">
+          <input type="number" value="${x.price}" placeholder="価格" oninput="edDraft.houses[${i}].price=+this.value||0">
+          <input type="number" value="${x.limit}" placeholder="上限軒数" oninput="edDraft.houses[${i}].limit=+this.value||1">
+        </div>
+        <button class="btn-ghost" style="padding:5px;font-size:0.75rem;" onclick="edDraft.houses.splice(${i},1);renderEditionEditor();">削除</button>
+      </div>`).join('') +
+      `<button class="icon-btn" style="width:100%;padding:10px;" onclick="edDraft.houses.push({id:'h_'+Date.now(),name:'新しい家',price:30000,limit:1});renderEditionEditor();">＋ 家を追加</button>`;
+  } else if (edTab === 'treasure') {
+    body = d.treasures.map((x, i) => `
+      <div class="edit-row">
+        <div class="row-3">
+          <input value="${esc(x.name)}" placeholder="お宝名" oninput="edDraft.treasures[${i}].name=this.value">
+          <input type="number" value="${x.value}" placeholder="金額" oninput="edDraft.treasures[${i}].value=+this.value||0">
+          <button class="btn-danger" onclick="edDraft.treasures.splice(${i},1);renderEditionEditor();">削除</button>
+        </div>
+      </div>`).join('') +
+      `<button class="icon-btn" style="width:100%;padding:10px;" onclick="edDraft.treasures.push({id:'t_'+Date.now(),name:'新しいお宝',value:10000});renderEditionEditor();">＋ お宝を追加</button>`;
+  } else if (edTab === 'job') {
+    body = d.jobs.map((x, i) => `
+      <div class="edit-row">
+        <div class="row-3">
+          <input value="${esc(x.name)}" placeholder="職業名" oninput="edDraft.jobs[${i}].name=this.value">
+          <select onchange="edDraft.jobs[${i}].cat=this.value">
+            <option value="職業" ${x.cat==='職業'?'selected':''}>職業</option>
+            <option value="転職" ${x.cat==='転職'?'selected':''}>転職</option>
+          </select>
+          <input type="number" value="${x.count}" placeholder="枚数" oninput="edDraft.jobs[${i}].count=+this.value||1">
+        </div>
+        <div class="row-3">
+          <select onchange="edDraft.jobs[${i}].salaryType=this.value">
+            <option value="fixed" ${x.salaryType==='fixed'?'selected':''}>固定給</option>
+            <option value="roulette" ${x.salaryType==='roulette'?'selected':''}>ルーレット×額</option>
+          </select>
+          <input type="number" value="${x.salary}" placeholder="給料" oninput="edDraft.jobs[${i}].salary=+this.value||0">
+          <input value="${esc(x.rankNo||'')}" placeholder="ランクNo." oninput="edDraft.jobs[${i}].rankNo=this.value">
+        </div>
+        <div class="row-3">
+          <input value="${esc(x.upgrades[0]?.name||'')}" placeholder="昇格先名" oninput="if(!edDraft.jobs[${i}].upgrades[0])edDraft.jobs[${i}].upgrades[0]={name:'',salaryType:'fixed',salary:0,count:1};edDraft.jobs[${i}].upgrades[0].name=this.value">
+          <input type="number" value="${x.upgrades[0]?.salary||0}" placeholder="昇格給料" oninput="if(!edDraft.jobs[${i}].upgrades[0])edDraft.jobs[${i}].upgrades[0]={name:'',salaryType:'fixed',salary:0,count:1};edDraft.jobs[${i}].upgrades[0].salary=+this.value||0">
+          <button class="btn-danger" onclick="edDraft.jobs.splice(${i},1);renderEditionEditor();">削除</button>
+        </div>
+      </div>`).join('') +
+      `<button class="icon-btn" style="width:100%;padding:10px;" onclick="edDraft.jobs.push({id:'j_'+Date.now(),name:'新しい職業',cat:'職業',count:1,salaryType:'fixed',salary:15000,rankNo:'1〜5',upgrades:[{name:'上位職',salaryType:'fixed',salary:40000,count:1}]});renderEditionEditor();">＋ 職業を追加</button>`;
+  } else if (edTab === 'json') {
+    body = `
+      <p class="hint" style="margin-bottom:6px;">高度な編集（会社員の複数昇格先や紙幣の色など）はJSONで直接編集・共有できます。</p>
+      <textarea id="edJsonArea" rows="12" style="font-family:monospace;font-size:0.78rem;">${esc(JSON.stringify(d, null, 2))}</textarea>
+      <div class="row-2" style="margin-top:8px;">
+        <button class="icon-btn" style="padding:9px;" onclick="applyEdJsonText()">JSONを反映</button>
+        <button class="icon-btn" style="padding:9px;" onclick="downloadEdJson()">📤 JSON書き出し</button>
+      </div>`;
+  }
+
+  openModal(`
+    <div class="modal-head">
+      <h2>✏ 版の編集：${esc(d.name)}</h2>
+      <button class="close-x" onclick="openEditionManager()">戻る</button>
+    </div>
+    <div class="seg-tabs">
+      <button class="${edTab==='basic'?'active':''}" onclick="edTab='basic';renderEditionEditor();">基本</button>
+      <button class="${edTab==='ins'?'active':''}" onclick="edTab='ins';renderEditionEditor();">保険</button>
+      <button class="${edTab==='house'?'active':''}" onclick="edTab='house';renderEditionEditor();">家</button>
+      <button class="${edTab==='treasure'?'active':''}" onclick="edTab='treasure';renderEditionEditor();">お宝</button>
+      <button class="${edTab==='job'?'active':''}" onclick="edTab='job';renderEditionEditor();">職業</button>
+      <button class="${edTab==='json'?'active':''}" onclick="edTab='json';renderEditionEditor();">JSON</button>
+    </div>
+    ${body}
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="openEditionManager()">キャンセル</button>
+      <button class="btn-primary" onclick="saveEditionDraft()">この版を保存</button>
+    </div>
+  `);
+}
+
+function applyEdJsonText() {
+  try {
+    const parsed = JSON.parse(document.getElementById('edJsonArea').value);
+    if (!parsed.name || !Array.isArray(parsed.bills)) throw new Error();
+    edDraft = parsed;
+    alert('JSONを反映しました。「この版を保存」で確定してください。');
+  } catch { alert('JSONの書式に誤りがあります'); }
+}
+
+function downloadEdJson() {
+  const blob = new Blob([JSON.stringify(edDraft, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `edition-${edDraft.id}.json`;
+  a.click();
+}
+
+function importEditionJson() {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'application/json';
+  inp.onchange = () => {
+    const file = inp.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!parsed.name || !Array.isArray(parsed.bills)) throw new Error();
+        parsed.id = 'ed_' + Date.now();
+        parsed.builtin = false;
+        editions.push(parsed);
+        saveEditions();
+        openEditionManager();
+      } catch { alert('版データとして読み込めませんでした'); }
+    };
+    reader.readAsText(file);
+  };
+  inp.click();
+}
+
+function saveEditionDraft() {
+  const idx = editions.findIndex(e => e.id === edDraft.id);
+  if (idx >= 0) editions[idx] = deepClone(edDraft);
+  else editions.push(deepClone(edDraft));
+  saveEditions();
+  if (state && state.editionId === edDraft.id) {
+    state.editionSnapshot = deepClone(edDraft);
+    saveState();
+  }
+  openEditionManager();
+  if (!state) renderSetup();
+}
+
+/* =========================================================
+   モーダル開閉・Service Worker登録
+========================================================= */
+function openModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+}
+
+document.getElementById('modalBackdrop').addEventListener('click', e => {
+  if (e.target.id === 'modalBackdrop') closeModal();
+});
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+render();
 </script>
 </body>
 </html>
