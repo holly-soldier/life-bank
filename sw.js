@@ -1,4 +1,4 @@
-const CACHE_NAME = 'life-bank-v4';
+const CACHE_NAME = 'life-bank-v5';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', event => {
